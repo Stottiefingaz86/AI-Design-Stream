@@ -660,15 +660,31 @@ function exitFullscreen() {
  * Full-viewport game launcher — portaled to `document.body` with `data-casino-game-root`.
  * Always dark. Header: centered title, opt-in + Jackpot Info, fullscreen, favourite, close.
  */
+function DemoPill({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium leading-4 text-[rgba(255,255,255,0.87)]',
+        className,
+      )}
+    >
+      Demo
+    </span>
+  )
+}
+
 export function GameLauncher({
   open,
   game,
   spinLabel = 'Jackpot opt-in',
+  demo = false,
   onClose,
   onFavoriteChange,
 }: {
   open: boolean
   game: CasinoLobbyGame | null
+  /** Demo Play: fun money — no jackpot opt-in or ticker, no favourite. */
+  demo?: boolean
   spinLabel?: string
   onClose: () => void
   onFavoriteChange?: (next: boolean) => void
@@ -799,23 +815,28 @@ export function GameLauncher({
             */}
             <div className="relative z-20 grid grid-cols-[1fr_auto] items-center gap-2 p-2 md:grid-cols-[1fr_auto_1fr]">
               <div className="flex min-w-0 items-center gap-2 md:justify-start">
-                <Favorite
-                  inline
-                  title={game.title}
-                  onFavoriteChange={onFavoriteChange}
-                  className="md:hidden"
-                />
+                {demo ? null : (
+                  <Favorite
+                    inline
+                    title={game.title}
+                    onFavoriteChange={onFavoriteChange}
+                    className="md:hidden"
+                  />
+                )}
                 <p className="min-w-0 truncate text-xs font-medium leading-4 text-[rgba(255,255,255,0.87)] md:hidden">
                   {game.title}
                 </p>
+                {demo ? <DemoPill className="md:hidden" /> : null}
                 <span className="hidden md:block" aria-hidden />
               </div>
 
-              <p className="hidden text-center text-sm font-medium leading-5 text-[rgba(255,255,255,0.87)] md:block">
+              <p className="hidden items-center justify-center gap-2 text-center text-sm font-medium leading-5 text-[rgba(255,255,255,0.87)] md:flex">
                 {game.title}
+                {demo ? <DemoPill /> : null}
               </p>
 
               <div className="flex items-center justify-end gap-6">
+                {demo ? null : (
                 <OptInPill
                   enabled={optIn}
                   onToggle={setOptIn}
@@ -827,6 +848,7 @@ export function GameLauncher({
                   countdown={mustDropCountdown}
                   amounts={amounts}
                 />
+                )}
                 <div className="flex items-center gap-4">
                   <button
                     type="button"
@@ -837,12 +859,14 @@ export function GameLauncher({
                   >
                     {fullscreen ? <IconMinimize className="size-4" /> : <IconMaximize className="size-4" />}
                   </button>
-                  <Favorite
-                    inline
-                    title={game.title}
-                    onFavoriteChange={onFavoriteChange}
-                    className="hidden md:inline-flex"
-                  />
+                  {demo ? null : (
+                    <Favorite
+                      inline
+                      title={game.title}
+                      onFavoriteChange={onFavoriteChange}
+                      className="hidden md:inline-flex"
+                    />
+                  )}
                   <button
                     type="button"
                     aria-label="Close game"
@@ -855,7 +879,7 @@ export function GameLauncher({
               </div>
             </div>
 
-            {ticker ? (
+            {ticker && !demo ? (
               <>
                 <div className="h-px w-full bg-white/[0.08]" aria-hidden />
                 <JackpotRow countdown={mustDropCountdown} amounts={amounts} />

@@ -170,6 +170,7 @@ function ShellChrome({
     casinoSearchOpen,
     setCasinoSearchOpen,
     launchedGame,
+    launchedDemo,
     closeGameLauncher,
     dailySpinOpen,
     closeDailySpin,
@@ -238,7 +239,7 @@ function ShellChrome({
             routes that skip the skeleton — so it never flashes under the sub-nav.
           */}
           <div className="flex min-h-full w-full flex-col">
-            <div className="mx-auto w-full max-w-[1440px] min-h-0 flex-1 pb-24 lg:pb-0">
+            <div className="mx-auto w-full max-w-[1440px] min-h-0 flex-1">
               {showSkeleton ? (
                 <RouteSkeleton path={skeletonPath} />
               ) : (
@@ -253,6 +254,8 @@ function ShellChrome({
               <ShellSeo />
             ) : null}
             <SiteFooter />
+            {/* Room for the mobile dock at the very end of the scroll, not between the page and the SEO block. */}
+            <div aria-hidden data-name="dock-clearance" className="h-24 shrink-0 bg-[var(--footer-inverted)] lg:hidden" />
           </div>
         </div>
       </div>
@@ -288,6 +291,7 @@ function ShellChrome({
       <GameLauncher
         open={!!launchedGame}
         game={launchedGame}
+        demo={launchedDemo}
         onClose={closeGameLauncher}
       />
     </div>

@@ -1,7 +1,12 @@
+---
+name: Chris feedback log
+description: Likes vs dislikes from 6 months of design reviews, by surface. Read before designing any surface; every Don't is a hard reject.
+---
+
 # Chris feedback log — likes vs dislikes
 
 **Purpose:** Positive / negative product taste for Design Agent and live-site builds. Not a chat dump.  
-**Skill:** `.cursor/skills/chris-feedback-learn/SKILL.md`  
+**Read by:** the Design Agent playbook (`.claude/skills/design-agent/SKILL.md`) before every design, next to the learned rules on the Taste page.  
 **Hard rules also live in:** `lumen-betonline-build` skill + `patterns.md` + other notes in this folder.
 
 **Rule:** On every correction or “love this / hate this,” append here **and** update the matching chris-taste note the same turn. No vendor / prior-employer brand names in this file — describe the pattern, not the company.
@@ -9,6 +14,7 @@
 Format for new chronological entries (bottom of file):
 
 ```
+
 ### YYYY-MM-DD — short topic
 - **Sentiment:** positive | negative | mixed
 - **Surface:** …
@@ -51,7 +57,6 @@ Format for new chronological entries (bottom of file):
 | **Do** | **Mobile + touch = swipe only.** Desktop glass arrows only when `(hover: hover) and (pointer: fine)`. Separate scrollport from flex row so overflow is swipeable. See More + arrows readable on the shelf background. Align Top 10 / shelves with sibling rows (same gutters). Live Wins: shelf h4, play/pause beside title, primary live dot, tile spring hover — see `LIVE_WINS_CAROUSEL.md`. |
 | **Don't** | Overlay chevrons on mobile “for discoverability.” `touch-pan-x` on odds rails (kills vertical scroll). Numbers / rank badges more behind cards after being told to fix depth. Broken See More. Indent one shelf differently from the rest. |
 
-
 ### Activity / BA workshop
 
 | | |
@@ -63,7 +68,7 @@ Format for new chronological entries (bottom of file):
 
 | | |
 |--|--|
-| **Do** | Default card: `rounded-[10px] border border-border bg-card` + soft `0 0 16px` shadow. Hover/active/focus on interactive chrome. Tooltips on icon hits. Casino tiles: smooth spring hover. Sheet close: `rounded-lg` + `hover:bg-accent`. |
+| **Do** | Default card: `rounded-lg border border-border bg-card` (Lumen radius token; same as the old 10px) + soft `0 0 16px` shadow. Hover/active/focus on interactive chrome. Tooltips on icon hits. Casino tiles: smooth spring hover. Sheet close: `rounded-lg` + `hover:bg-accent`. |
 | **Don't** | Decorative cards for static logos/marketing. Missing hover/active states. White heart / faded icons when neighbors use proper token states. Random shimmer skeletons that aren't Lumen. Hamburger when the product icon already exists. Desktop drawer when the pattern is **sheet**. |
 
 ### Inputs / fields
@@ -177,12 +182,87 @@ Format for new chronological entries (bottom of file):
 - **Do:** Always include peer-screen skill + MCP in Cursor/other-agent exports when competitor flows are in scope.
 - **Don't:** Ship handoff packs with design-tool only.
 
+### 2026-11-06 — Unhappy paths are part of the design
+- **Sentiment:** negative on omission
+- **Surface:** every feature / Figma
+- **Signal:** Don't only design happy paths; capture skeleton, logged in/out, failed API calls.
+- **Do:** Every prototype and Figma page covers logged in, logged out, loading skeleton, empty, API failure + retry, image failure.
+- **Don't:** Hand over happy-path-only screens.
+
+### 2026-11-06 — Figma output
+- **Sentiment:** negative
+- **Surface:** Figma / handover
+- **Signal:** Agent appeared in Figma and left with nothing built; icons were missing.
+- **Do:** Build the full page every run; icons from the Lumen icon set; hover/pressed as variants; motion notes beside components. Figma is part of the handover.
+- **Don't:** End a Figma run with an empty or half-built page; leave icons out or draw them.
+
+### 2026-11-06 — No lane bar on prototypes
+- **Sentiment:** negative
+- **Surface:** prototype shell
+- **Signal:** Didn't like the "Prototype · design lane" bar above the header.
+- **Do:** Prototypes render the real shell only, exactly like the live site.
+- **Don't:** Add any bar or chrome above the shell header.
+
+### 2026-11-06 — Text sizes jumped
+- **Sentiment:** negative
+- **Surface:** banners, casino tiles
+- **Signal:** Banner text and tile tags went oversized and overlapping after a token change.
+- **Do:** After any typography/token change, screenshot homepage banners and casino tiles (desktop + mobile) before calling it done.
+- **Don't:** Ship token changes without checking text sizes on real screens.
+
+### 2026-11-07 — Proposal quality (review comments)
+- **Sentiment:** negative (quality control)
+- **Surface:** banner cards / homepage
+- **Signal:** Too much empty space and content not centred; a card missing its data should show an error; the first-week strip must not sit above the hero.
+- **Do:** Centre content when a card has spare height. Missing data = the card's error state with Retry. Feature strips sit in the lobby as blocks, like casino content.
+- **Don't:** Large empty areas in cards; half-empty cards when data fails; anything above the hero banner.
+
+### 2026-11-07 — Ideas mocks: simple, compact, polished
+- **Sentiment:** mixed (ideas strong, designs not)
+- **Surface:** ideas mocks (payout tracker, tournaments)
+- **Signal:** Payout tracker takes too much space on desktop and is crowded on mobile; Notify me could be an icon; tournaments composition is messy and peers do it better.
+- **Do:** Simple, compact, polished. Size status cards to their content (slim stepper). One primary action on mobile; secondary actions as icon buttons. Study the best peer compositions (peer-screen library + research folder) before designing lobbies, tournaments, leaderboards.
+- **Don't:** Full-width tall status cards; rows of text buttons on mobile; busy multi-panel compositions with no focal point.
+
+### 2026-11-08 — Studio UI polish
+- **Sentiment:** negative on clutter
+- **Surface:** Design Studio (back office)
+- **Signal:** Sidebar links looked messy; account menu disorganised; stray hint text by the send button; ideas box misaligned.
+- **Do:** Group navigation in the account menu (Ideas, Taste, Skills, Settings, Resources, Notifications); one Resources page; aligned single-row inputs with a button.
+- **Don't:** Loose link rows, underlined menu items, truncated helper text.
+
 ### 2026-11-09 — Feedback archive purpose
 - **Sentiment:** negative on wrong artifact
 - **Surface:** Design Agent / process
 - **Signal:** Full chat dumps (and prior-company names) are not useful; need positive/negative design feedback (e.g. sub-nav repeated many times).
 - **Do:** Keep this log as the Design Agent context; consolidate repeated corrections into surface Do/Don't tables.
 - **Don't:** Store raw multi-session chat or vendor/prior-employer names as “feedback.”
+
+### 2026-11-09 — Peer benchmark set
+- **Sentiment:** positive (direction)
+- **Surface:** research / all surfaces
+- **Signal:** The peers we like are Rainbet and Winna; Stake is our main influence; for sportsbook we aim to be like Kalshi and Polymarket.
+- **Do:** Research these peers first for every BRD (`knowledge/product-strategy/PEERS.md`); translate their patterns into Lumen and cite them.
+- **Don't:** Clone their look; benchmark against random operators instead of this set.
+
+### 2026-11-09 — Shared bet links land on the sportsbook
+- **Sentiment:** negative
+- **Surface:** sportsbook / betslip / shared links
+- **Signal:** Rejected a public shared-bet landing page; the friend should land on sports with the bets already in the slip.
+- **Do:** Bet deep links open /sports/<sport> with the picks in an open betslip (see `SPORTSBOOK.md`).
+- **Don't:** An in-between landing page with a bet card and an Add to betslip button.
+
+### 2026-11-09 — Don't send players to an in-between landing page (e.g. a public shared
+- **Sentiment:** negative
+- **Surface:** sportsbook · on-sportbook-after-a-bet-we-want-to-be-able-to-s
+- **Signal:** “I dont like how a player lands on this screen, they should land on sports with the bets already in the slip”
+- **Don’t:** Don't send players to an in-between landing page (e.g. a public shared-bet page with the bet card and an Add to betslip button) when a link is about betting. <!-- rule:4179a534 -->
+
+### 2026-11-09 — Shared or deep links to a bet land on the sportsbook (/sports/<sport>)
+- **Sentiment:** positive
+- **Surface:** sportsbook · on-sportbook-after-a-bet-we-want-to-be-able-to-s
+- **Signal:** “they should land on sports with the bets already in the slip”
+- **Do:** Shared or deep links to a bet land on the sportsbook (/sports/<sport>) with the picks already in the betslip and the slip open, ready for a stake; logged-out players hit Join only at Place Bet. <!-- rule:a9a5ef57 -->
 
 ### 2026-11-10 — Nickname on Verify
 - **Sentiment:** positive direction (requested)
@@ -239,6 +319,13 @@ Format for new chronological entries (bottom of file):
 - **Signal:** Click a name → modal of that player — bets, sports they bet, casino games they play.
 - **Do:** Clickable nickname opens glass dossier (sports mix bars, recent sports bets, casino games with net); VIP crown in header.
 - **Don't:** Dead names on the board with nowhere to inspect activity.
+
+### 2026-11-11 — Mobbin: take the journey, never the layout
+- **Sentiment:** mixed
+- **Surface:** all surfaces · research
+- **Signal:** “our agent should not just copy mobbin layout as it would not fit igaming, but it can be inspired by journeys”
+- **Do:** Use Mobbin (non-gambling apps only — it has no casino or sportsbook apps) for journey patterns: steps, order, states, feedback, timing. Say which step was borrowed.
+- **Don't:** Copy a Mobbin screen's layout, structure or visual style into our site, or search Mobbin for casino/sportsbook competitors by name.
 
 ### 2026-11-12 — BA workshop Activity variants
 - **Do:** `/BA` lab with Casino / Sports / Mixed; filter pills (casino: none; sports: leagues + Parlays). No Mixed variant.; Live Wins only where casino tiles apply; PRD sheet for hover-pause + 900ms cadence.
@@ -472,6 +559,22 @@ Format for new chronological entries (bottom of file):
 - **Signal:** Remove all x.25 / x.75 lines — should be American.
 - **Do:** Half/whole-point ladders (±0.5 steps); valid American prices only (≤ −100 / ≥ +100), priced via implied probability.
 - **Don't:** Quarter (Asian) lines; prices between −99 and +99.
+
+### 2026-11-12 — Figma handover must match prod exactly, in situ
+- **Sentiment:** negative
+- **Surface:** sportsbook · Figma handover (alternate lines)
+- **Signal:** “totals x button in figma is wrong, the event row also doesnt seem correct missing arrows on desktop and the lines seem off, i also want to see everything in situ, sub nav also doesnt look like what we have in prod, the odds selections is opening below rather aligned with the arrows like prod, sportsbook side nav from shell not loading in”
+- **Do:** Rebuild screens from the live DOM (sub-nav, shell side nav with its icons, crests, desktop odds-rail edge chevrons, popover position) and compare a prod screenshot next to the Figma frame before handing over. Show every component in situ on the real page, not only isolated.
+- **Don't:** Approximate shell pieces (side nav, sub-nav) or position overlays by guesswork; never ship a Figma component whose header layout differs between variants.
+
+## 2026-11-12 (b) · Figma handover: complete prod pages + handover links
+- In-situ pages must be the **whole** prod page: header as prod renders it (nav items, active pill, balance, badges), glass sticky sub-nav with its 1px stroke, tiles with prod icons, boards, Live Wins, SEO, footer. Not pieces.
+- Mobile sub-nav must sit vertically centred in its 64px band exactly like prod (items 68×56, 4px top/bottom). Check vertical offsets of wrapped instances, not just widths.
+- Every interactive affordance gets its states in Figma (e.g. the ">" open-event chevron: Default / Hover / Focus).
+- Every handover carries three links together: **prod reference, Figma page, repo handover folder** (README, dev SKILL.md, tokens, components, journeys, acceptance).
+- (Nov 12, later) Light mode must follow prod per surface: the **sub-nav is light glass in Light** (`--container` @72%), never dark; the **betslip stays dark in both modes** (prod root has `class="dark"`). Before handing over, check every screen in Light *and* Dark against prod with the mode toggled, and pin fixed-mode surfaces (betslip, header, footer) in Figma.
+- (Nov 12, later) Chris loves the in-situ screens, but every Figma handover also needs a **Feature focus** frame: only the new/updated parts, broken down: numbered anatomy with tokens and NEW/UPDATED tags, before → after delta, all states, placement/measurement redlines. Put it first, straight after the Read me.
+- (Nov 12, 17:05) Alt-line picker v2 from Chris (code + taste note SOCCER_ALT_LINES.md): 7 lines high → low, no scroll; main line is the centre row and sits exactly on the board chips; chips use OddsButton styling (no row stroke / red ring); tap = pair moves onto the board + only the tapped chip on the slip (one leg per event market, replaced in place; tap again removes); reopening never re-centres. When code changes, update Figma components, every screen that shows the popover, Feature focus, Motion/Dev notes and the handover together.
 
 ### 2026-11-13 — Site version switch lives in Laura's arrival message
 - **Sentiment:** negative (moved)
@@ -781,3 +884,243 @@ Format for new chronological entries (bottom of file):
 - **Signal:** Entertainment chip cropped mid-label; wants full-width track again.
 - **Don't:** Let shell `overflow-x-hidden` clip pills mid-label when the row expands past the column.
 - **Do:** Full-width pill track (`w-full min-w-0` + `overflow-x-auto`); padding on the track; chips `shrink-0` + `whitespace-nowrap`.
+
+## 2026-11-20 · Betslip parlay row
+- **Signal:** “there is a bug on the figma betslip, the betslip should not have this grey box on the parlays should be just a divide line.”
+- **Do:** The Parlay row in the betslip sits on the popover surface with only a 1px `border` top divider, like prod. Compare the Figma betslip with a prod screenshot of the open drawer before handing over.
+- **Don't:** Put a filled band (secondary or any tint) behind the Parlay row, or any surface the prod slip doesn't show.
+- (Nov 20, later) “now the divide line is wrong colour, you have it black, in prod is not black.” Dividers use the `border` token exactly as prod renders it (faint white on dark), never a solid black line. After any Figma fix, screenshot the fixed part in situ, in both modes, next to prod.
+
+## 2026-11-25 · League logos
+- **Signal:** “no it should be a transparent svg logo”
+- **Do:** League logos are transparent SVGs, logo only, taken from the Lumen "League Logos" page. They live in the demo site at `/leagues/<sport>/<country>/<league>.svg` (see `manifest.json`). Check exports on a dark surface before committing.
+- **Don't:** Ship the Figma library tile (grey canvas, white card, icon frame) behind a logo.
+
+## 2026-11-25 · V5 Combos — build on V1, no AI slop
+- **Signals:** "why is it flashing and not in my brand style" · "we have an existing betslip which i would like to keep" · "i dont like these live bets, i meant live bets on the event view … number stream up with bets being placed" · "still dont like the design, looks like ai slop, look at my v1 sportsbook" · "i hate where the combo builder button is, maybe nicely integrate to the selection section" · "this top section looks awful" · "i hate the strokes on hover … just make it light up on hover" · "keep the right side for match tracker and streams and stats, one thing [prediction markets] don't offer, so it's an advantage" · "this pop up is also awful, maybe launch it when i close the betslip … betslip could do with a refresh but keep SGP and combo at the bottom".
+- **Do:** Start every new sportsbook version from V1's building blocks (breadcrumbs, league tiles, mode pills, V1 card, Typography, odds chips) and layer the new idea on top. Hover = surface lights up. Put new entry points inside existing UI (Selections bar), not as floating buttons. Event view keeps stream / tracker / stats in the rail. Follow-up offers appear after the slip closes, docked where the slip was, no overlay. Keep the existing betslip logic; refresh its look per version; SGP + combo stay at the bottom.
+- **Don't:** Hero banners, uppercase tracked eyebrows, font-black headlines, glow / rainbow / pulsing, stroke changes on hover, primary card borders for "selected", live-bet feed lists, a modal over the open betslip, a tinted band behind the combo row.
+
+## 2026-11-25 (evening) · V5 Combos — round 3
+- **Signals:** "the betslips need to look better … our SGP style looked better" · "combo builder page should use same betslip, but show on the selection pick 2 markets" · "i like the bold fonts" → "needs to align with rest of site" · "bring back odds boosters carousel … buy points alt points … banner carousel" · "show the up down arrow that opens drop down" · "dont use red icons, ever" · "hover light is too bright" · "see all should be boxed like casino" · "remember we do use these for sub navs" (V1 pill track) · "timer should keep going not stop on hover, make 20 seconds" · "double close, not a great experience" · "same game parlay and mega parlay are basically same game combos and mega combo" · "add content for every sport in the side nav".
+- **Do:** Reuse V1 pieces whenever one exists (pill track, alt-line dropdown, SGP card timeline, shelf header with boxed See All). Bold type at the casino scale. Neutral icons. Subtle hover (`bg-accent`). One close per surface. Builder = the real betslip. Timers keep running.
+- **Don't:** Red icons, ‹ › line steppers on cards, text-link "See all", custom tab styles for sub-navs, display-size black type, two X buttons side by side.
+
+## 2026-11-25 (night) · V5 Combos — round 4 (Kalshi layout, full sportsbook)
+- **Signals:** "can't have a full section on combos, split it up with other widgets" · "browse markets section on home … more sports focused, although we do offer entertainment and politics" · "i dont like these big gaps" · "layout is really bad" · "back button before the title" · "not all games have hover states" · "add way more markets on event view, look at our V1" · "just have the gap where draw is meant to be" · "why are these arrows just hovering here" · "this drop down is awful" (native select) · "trending and search aligned with end of sub nav, right side sticky, casino section in there" · "these icons are black … terrible" · "Slots, Blackjack, Live casino, Originals [+ Top 10] … 16 games each … launch in a mini player I can drag, theatre, full screen" · "allow me to launch casino games even without funds" · "clipping is ridiculous, fade out on the right" · "on the sports page you're showing leagues, you should show sports" → later "remove the sports [tabs on home], we already have it in sub nav" · "fade the bottom of the scroll" · "cramped … animation should be like tinder cards, swipe away on mobile" · "this card icon looks shit" · "red glow … something more elegant" · "I like this combo logo" (holographic double-diamond +) · "combo builder: props, player props, futures, all sports — entice more than one bet" · "glass at the top like the sub nav" · "full height betslip in the builder" · "our sub navs don't add scroll bars — check casino/VIP" · "arrows on desktop only, never mobile" · "add more sports in the sub nav" · "remove the combo builder button when the slip is open" · "hovers in light mode are so dark" · "I still can't click basketball, boxing, golf … let me navigate the sportsbook freely".
+- **Do:** Kalshi structure: main column + sticky right rail from the top (promos, movers, casino, forecasts). Interleave combos with other widgets. Grids never leave holes (lone card spans, single card fills). Scroll areas fade at the edge that has more; desktop gets glass chevrons, phones just swipe. Sub-navs: no scrollbars; on phones the capsule scrolls edge-to-edge as one unit (casino behaviour). Every sport in the nav has a real lobby, events and deep markets. Neutral icon tiles; the holographic combo mark is the Combo builder identity. Light-mode hover is a whisper (`--v5-hover`).
+- **Don't:** Native `<select>`, scrollbars, hard-clipped carousels, red glows, black glyphs, repeating the sport list on home when the sub-nav already has it, combo builder button inside the open slip, real people's names (players/fighters/golfers/horses are invented).
+
+## 2026-11-26 · V5 Combos — round 5 (polish)
+- **Signals:** "this arrow should be a go to casino cta … see more rather than that arrow" · "not showing active state when clicked … side nav goes to top when I click a sport" · "popular widget broken" · "there could be 100's of leagues and multiple countries … popular leagues, then dropdown to select countries" · "the headers can be improved, looks a little messy" · "don't highlight every related side nav item" · "clean the logo up and use on combo builder cta and cards".
+- **Do:** Rail sections end in a text CTA ("Go to Casino", "See more"). Side nav keeps its scroll position and lights exactly one item: the one the player clicked, else the first match. Leagues = popular chips with logos + an "All leagues" menu grouped by country with search. Header order: back · title · sort · search, then markets pill track, then league chips. The combo mark is the single identity for combos: Combo builder CTAs, combo cards (popular / same game / mega), builder header and meter, slip hints, rail promo, bet stack. Pastel gradient on dark, deeper gradient on light. Moving sheens sit under the label, never over text. Sport icons are the monochrome sub-nav glyphs everywhere (no dark artwork on dark pills).
+- **Don't:** Arrow-only rail heads, the same sport lit three times in the side nav, flat text-tab league lists, a raggedly masked logo, shimmer that washes over copy in light mode.
+
+## 2026-11-26 (morning) · V5 Combos — round 6
+- **Signals:** "I don't understand this card's icons" (Live hub logo grid) → "use live betting icon" · "this doesn't go anywhere" (Season forecasts See more) · "click the leagues, icons and text → league page, with futures, odds, trending" · "we made a sports activity feed, add it to pages; remove the casino live activity at the bottom of sports pages" · "activity feed looks broken … filter tabs need cleaning up" → "table looks messy, simplify it and make it useful" · "confirmed betslip needs to be cleaner, remove the live casino tiles" · deck: "on desktop add next arrows, more selections, a close button" · "make our combo meter a bit like this [segmented boost ladder] and show in betslip" · "on odds boost add the odds boost logo" · "browse markets higher up on home" · "betslip header looks shit" (Your combo / Pick 2+ markets) · "this sub nav doesn't work on mobile" · "combo page still has old league menu" · "sticky bit of the betslip is too big".
+- **Do:** Leagues are pages (`/sports/<sport>/<league>`): logo + league name on any card link there. Activity = one line per bet (league tile · selection · game line · player + stake · odds button that copies the bet); controls in the title row (All/Combos/Wins switch, scope menu, play/pause). Identity marks: holographic combo mark, warm-gradient boost rocket. Combo boost ladder (x1.05/x1.15/x1.25/x1.5 at 4/6/8/12 legs ≥1.50x). Slip: "Your combo" header with help; pinned footer compact (one-line combo row, stake + to-win side by side). Mobile chip rows: one edge-to-edge scroller, menus as bottom sheets.
+- **Don't:** Decorative logo grids as icons, dead CTAs, casino cross-sell on sports receipts or sports pages, wide multi-column tables, uppercase tracked tab rows, real player names (V1 boost copy is rewritten).
+- **Round 6 follow-ups (08:36–08:39):** "the question mark can be a filter — singles, combos or SGP, whatever we offer" → slip header bet-type menu showing only available types; switching clears the other types' stakes. "confirmation betslip has a different style — make it look like a ticket" → V5 ticket receipt (slip timeline, notched perforation, stake / to win, ticket no. + time), green placed check. "remove the bottom close button" (deck) → X in the receipt bar only. "price at bottom … roll up with a shimmer, there is no hierarchy" → deck payout panel: "Pays $X" rolls up from the stake, then a soft sweep (`.v5-pay-shimmer`).
+- **Round 6 follow-ups (08:40–08:53):** "hovers are clashing" (menu: only the hovered row fills; the picked one gets a tick) · "circle on the close arrow" · "activity odds don't go red; play the table by default" · "combo page betslip is just for combos, no singles" · "I still hate the mobile dock" → floating glass capsule · "remove the back button / logo top left on combo mobile" → search + close only · "the filter shouldn't make my single disappear — combo and straights on one page, the filter just opens the section" · "other sports don't have match trackers; no fades; the breadcrumb looks weird (wrong sport icon); are you using Lumen?" · "I want my match trackers and streams back" (the rail fade wrapper was squashing them — fixed with shrink-0) · "score not aligned" (switcher right column) · "should be able to switch leagues too".
+- **Do:** Every live game gets a tracker: V1 soccer/NFL keep their stream + tracker; other sports get a V5 tracker (court/rink/net/table/diamond/cage/ring/pitch/pool) and soccer leagues also get the stream. Breadcrumb = round back · sport glyph / league ▾ / game ▾. Menu rows keep one fixed right column.
+- **Don't:** Hard-clipped sticky rails, wrong sport glyphs, outline boxes on breadcrumb buttons, a filter that hides or clears bets.
+- **Round 6 follow-ups (08:54–09:06):** "back on events goes to My Bets — should go back to last location" (router.back, league page fallback) · "boost meter text looks a mess" (title + one status, tier labels under the bar) · "My Bets / reuse look out of place … iOS share style circles; the line over the notch kills the ticket effect" · "top section too big, don't make My Bets red" · "add a button that launches the stacks; stacks blend into the background — centre of the page with a blurred overlay, like a game; better swipe-out; timer shakes and goes red at the end" · "I can't deposit and place a bet on the combo page" (cashier was behind the builder sheet).
+
+## 2026-11-26 (midday) · V5 Combos — real-device mobile pass
+- **Signals:** "league names get cropped so much" ("Pre…") · "text overlapping on cards" (line stepper under the %) · "that spreads selector on mobile doesn't work great" · "the browse markets sub nav doesn't scroll" · "when I click cards I don't get any feedback — a little bounce, and a loader so I know it's loading" · "the stake input blends in — animate the stroke or shimmer the stake text" · "on event view the breadcrumb dropdown gets cut off" · "stats on mobile should be a toggle on the match tracker, not at the bottom" · "I don't like this drawer, a dropdown will be fine".
+- **Do:** Phone titles drop a size and wrap to two lines; sort is icon-only on phones. Line steppers get their own full-width swipeable row on phones (picked line centred, no arrows). Filter rows wrap. Cards squeeze on press with a springy release and show a spinner until the next page loads. An empty stake field sweeps its edge and shimmers "Enter stake". Dropdowns (not drawers) are fixed to the viewport and clamped 16px inside the edges. Phone live stats are a tab on the stream / tracker card.
+- **Don't:** Bottom-sheet drawers for simple menus, anything overlapping a percentage, rows that can't be reached on a phone.
+
+## 2026-11-26 · V5 betslip stake + mobile stats (follow-up)
+- Stake field still "too blended" → filled field, stronger edge sweep, `$` + blinking caret where the amount goes, "Enter stake" hint. Kept.
+- Tried a darker dock behind the stake/place area → "different colour sucks". Slip stays one surface.
+- Tried the place button as a dimmed "Enter a stake" CTA → "sucks". Keep "Place $X" (disabled at $0).
+- Event view (phones): stats must never fall to the page bottom. Live V5 tracker has a Stats tab (bars + form, H2H, info); pre-match gets a Chance / Stats toggle card at the top.
+- Spread cards on phones: rows truncated to the same text ("Barcelona win by…") → line first ("Win by over 5.5 points"), team as the sub line, label wraps to 2 lines.
+- Market cards (spreads / totals / props): the whole card must open the event view, with the loader showing — not only "View market". Done with a stretched link under the content; Yes / No, line picker and league links stay their own taps. Loader veil made stronger (spinner on a chip).
+- Combo builder (phones): opening the slip must not leave the builder → slip is now a sheet over the builder (scrim, drag handle, minimise), stakes kept between opens.
+- Combo builder slip is combos only → its own feel: combo mark tile + "Combo builder" eyebrow, multiplier title ("3 legs · 14.83x"), numbered leg chain, no bet-type pill, "Place combo $X".
+- Hated the red "Review" button on the collapsed combo bar → replaced with the same round chevron as the slip's minimise; count badge neutral (no red).
+- Bug: after placing, adding picks from the bet stack then reopening the slip showed the old confirmation. V5 slip now drops the ticket once it goes to the stack and whenever a new pick lands.
+- Bug: combo builder → place → close slip → no bet stack. Cause: the stack opened *behind* the builder (both z 255; builder later in the DOM). Stack now z 265. Also every way of closing the phone sheet (scrim, drag, minimise) and closing the builder with a ticket showing now hands the ticket to the stack once.
+- "All leagues" on phones: the bottom sheet got stuck and wouldn't close → now a dropdown under the button (like the other menus): close X, list scrolls on its own (overscroll-contain), never runs under the bottom bar, no keyboard pop on open. Active chip only auto-scrolls when it's out of view (All leagues button stays visible).
+- "Tap twice" on phones: likely the same-section hops (league chips, sport rail) giving no feedback while the next page loads. Chips now light up with a spinner on tap; V5 prefetches the sport and league pages so taps land first time.
+- Sub-nav: "Combos" tile (combo mark) right after My Bets — opens the builder over the page; from pages without it, goes to Sports and opens it.
+- Likes the V5 shelf edge fade (side with more to scroll fades out, no hard clip). Wants it on all full-width banners and carousels across the site, casino first to check. Done V5-only via the shared Carousel (Embla) + Live Wins rail; plain overflow rails elsewhere wait for sign-off.
+- Side nav (V5): Combo Builder replaces Mega Parlay (mono combo icon; opens the builder over the page).
+- Combo builder: "Mega Combos · 5+ legs" section under Popular Combos.
+- Card loader sat at the top of hero cards (card styled its <span> children relative) → veil is now a div, covers the card, content blurred 3px, spinner dead centre.
+- V5 homepage: static Top Markets / Trending Sports replaced by V5 Popular (live games carousel), Popular leagues and Browse markets; Activity gets a Casino / Sports switch; V5 slip + builder + bet stack on home; home dock shows Betslip once there are picks. V1–V3 home unchanged.
+- V5 home: casino Activity was "way too different" from sports → new V5 casino feed in the sports shape (game tile, game + Won/Lost line, player + bet, multiplier button that launches the game; All / Wins / High rollers; play/pause). Didn't like Browse markets on home → swapped for Trending.
+- Home Activity (casino): whole row launches the game, not just the chip. Providers moved under the Activity table (V5). Home trending block titled "Trending sports".
+- V5 home: Providers under Jackpots (was messy above), with room before Live Casino. No combo builder entry on home; the Selections bar only appears once there are picks. V5: games open on an empty wallet — no forced deposit.
+- Real phone: top quick links (Home / Casino / Live Casino / Sports…) needed ~5 taps. Row sits at y=0 with viewport-fit=cover — on newer iOS Safari that's under the status bar, where taps scroll-to-top. V5 phones: app padded by env(safe-area-inset-top); chips fill the row height. To verify on device.
+
+### 2026-12-01 — Start every new sportsbook feature from V5 (Combos), which sits on V1'
+- **Sentiment:** positive
+- **Surface:** sportsbook · demo-site-v5-combos
+- **Signal:** “still dont like the design, looks like ai slop, look at my v1 sportsbook”
+- **Do:** Start every new sportsbook feature from V5 (Combos), which sits on V1's parts: breadcrumbs, league tiles, mode pills, the V1 card, Typography and odds chips. Layer the new idea on top; if it doesn't look like V1, it's wrong. <!-- rule:75b13bc6 -->
+
+### 2026-12-01 — Use the Kalshi-style layout: a main column plus a sticky right rail fr
+- **Sentiment:** positive
+- **Surface:** sportsbook · demo-site-v5-combos
+- **Signal:** “can't have a full section on combos, split it up with other widgets”
+- **Do:** Use the Kalshi-style layout: a main column plus a sticky right rail from the top (promos, movers, casino, forecasts). Interleave combos with other widgets rather than giving one thing a whole section. <!-- rule:73c65781 -->
+
+### 2026-12-01 — On the event view, keep the stream, match tracker and stats in the rig
+- **Sentiment:** positive
+- **Surface:** sportsbook · demo-site-v5-combos
+- **Signal:** “keep the right side for match tracker and streams and stats, one thing [prediction markets] don't offer, so it's an advantage”
+- **Do:** On the event view, keep the stream, match tracker and stats in the right rail, and give every live game a tracker. <!-- rule:9d6f129b -->
+
+### 2026-12-01 — Don't build a second slip or float new buttons: keep the existing bets
+- **Sentiment:** negative
+- **Surface:** sportsbook · demo-site-v5-combos
+- **Signal:** “i hate where the combo builder button is, maybe nicely integrate to the selection section”
+- **Don’t:** Don't build a second slip or float new buttons: keep the existing betslip logic (refresh its look per version, with SGP and combo at the bottom) and put new entry points inside existing UI such as the Selections bar. <!-- rule:e2871ae8 -->
+
+### 2026-12-01 — Don't open a modal over the open betslip. Follow-up offers appear afte
+- **Sentiment:** negative
+- **Surface:** sportsbook · demo-site-v5-combos
+- **Signal:** “this pop up is also awful, maybe launch it when i close the betslip”
+- **Don’t:** Don't open a modal over the open betslip. Follow-up offers appear after the slip closes, docked where it was. <!-- rule:3f79e760 -->
+
+### 2026-12-01 — Every sport in the nav gets a real lobby, league pages, events and dee
+- **Sentiment:** positive
+- **Surface:** sportsbook · demo-site-v5-combos
+- **Signal:** “I still can't click basketball, boxing, golf … let me navigate the sportsbook freely”
+- **Do:** Every sport in the nav gets a real lobby, league pages, events and deep markets, so players can move around the whole sportsbook. <!-- rule:f07a0485 -->
+
+### 2026-12-01 — No live-bet feed lists. The live feel is bets streaming up the event's
+- **Sentiment:** negative
+- **Surface:** sportsbook · demo-site-v5-combos
+- **Signal:** “i dont like these live bets, i meant live bets on the event view … number stream up with bets being placed”
+- **Don’t:** No live-bet feed lists. The live feel is bets streaming up the event's chance chart. <!-- rule:73b93a45 -->
+
+### 2026-12-01 — Never red icons, red glows or black glyphs. Icons are foreground or mu
+- **Sentiment:** negative
+- **Surface:** polish · demo-site-v5-combos
+- **Signal:** “dont use red icons, ever”
+- **Don’t:** Never red icons, red glows or black glyphs. Icons are foreground or muted; red is for CTAs, the live clock and picked chips only. <!-- rule:a202cbef -->
+
+### 2026-12-01 — Hover lights the surface up subtly (bg-accent); borders and strokes ne
+- **Sentiment:** positive
+- **Surface:** polish · demo-site-v5-combos
+- **Signal:** “i hate the strokes on hover … just make it light up on hover”
+- **Do:** Hover lights the surface up subtly (bg-accent); borders and strokes never change on hover, and light-mode hover is a whisper. <!-- rule:aae38fc0 -->
+
+### 2026-12-01 — No native selects, scrollbars or hard-clipped carousels. Use styled dr
+- **Sentiment:** negative
+- **Surface:** polish · demo-site-v5-combos
+- **Signal:** “clipping is ridiculous, fade out on the right”
+- **Don’t:** No native selects, scrollbars or hard-clipped carousels. Use styled dropdowns; scroll areas fade at the edge that has more; desktop gets glass chevrons and phones just swipe. <!-- rule:1593c7a2 -->
+
+## 2026-12-01 · Casino game info page (logged out)
+- **Signals:** "the is is shit, should be a card at the top, this is not following my patterns a taste at all" · "also add Demo Play and Play for Real Cta, play for real launches onboarding"
+- **Do:** Lead the page with one V1 card (`rounded-[10px] border bg-card` + soft shadow) holding the art, title, provider, the facts as value-over-label cells and the actions. Logged out: Play for Real (onboarding) + Demo Play (fun money). See `GAME_INFO.md`.
+- **Don't:** A loose title and stretched fact boxes floating on the page with no card; Join / Login as a game's actions.
+
+### 2026-12-01 — A page about one game leads with a V1 card at the top (rounded-[10px] 
+- **Sentiment:** positive
+- **Surface:** game info · demo-site-game-info-page
+- **Signal:** “should be a card at the top, this is not following my patterns a taste at all”
+- **Do:** A page about one game leads with a V1 card at the top (rounded-[10px] border bg-card with the soft shadow): the art, title and provider, the facts as value-over-label cells like the Daily Race card, and the actions inside the card. <!-- rule:f76e4cb0 -->
+
+### 2026-12-01 — Logged out, a game's actions are Play for Real (opens onboarding) and 
+- **Sentiment:** positive
+- **Surface:** game info · demo-site-game-info-page
+- **Signal:** “add Demo Play and Play for Real Cta, play for real launches onboarding”
+- **Do:** Logged out, a game's actions are Play for Real (opens onboarding) and Demo Play (opens the game with fun money); logged in, the game opens straight in the launcher. <!-- rule:bd8d7a70 -->
+
+## 2026-12-01 (b) · Casino game info page, rounds 2–3
+- **Signals:** "this still lookkms like shit, 1 card organised nicely with heirachy," (one card with six equal fact boxes in a row) · "more like this a full game info page" (reference: a provider's full game page: blurred-art hero with stacked art, overview bullets beside screenshots, stat cards, feature checklist, platforms, related games).
+- **Do:** A full game page with a clear order of reading (see `GAME_INFO.md`). Key figures large; the rest in cards and lists below.
+- **Don't:** One card holding a row of equal boxes; every fact at the same weight.
+
+## 2026-12-01 (c) · Casino game info page, round 4
+- **Signals:** "i donbt loke demo play button in grey just make a stroke" · "clean this up an polish like the example I give" · "add demo content as currently there is not much text about the game" · "i hate the cards, looks like ai slop" (six filled grey stat cards and filled check boxes).
+- **Do:** Secondary buttons as a stroke only. Facts as a spec sheet: hairline rule, small muted label, large value. What a game supports as stroked pills. Real copy: how it plays, what sets it apart, how to play in three steps.
+- **Don't:** Filled grey secondary buttons; grids of filled grey cards for facts or checklists.
+
+### 2026-12-01 — Don't fill secondary buttons grey. A secondary action (Demo Play, a fr
+- **Sentiment:** negative
+- **Surface:** polish · demo-site-game-info-page
+- **Signal:** “i donbt loke demo play button in grey just make a stroke”
+- **Don’t:** Don't fill secondary buttons grey. A secondary action (Demo Play, a frame's play button) is a stroke only: transparent with a thin border. <!-- rule:f086b78c -->
+
+### 2026-12-01 — Don't put facts or checklists in grids of filled grey cards. Show fact
+- **Sentiment:** negative
+- **Surface:** polish · demo-site-game-info-page
+- **Signal:** “i hate the cards, looks like ai slop”
+- **Don’t:** Don't put facts or checklists in grids of filled grey cards. Show facts as a spec sheet (hairline rule, small muted label, large value) and yes/no features as stroked pills. <!-- rule:99246a14 -->
+
+### 2026-12-01 — A game page carries real copy about the game: a short description of h
+- **Sentiment:** positive
+- **Surface:** game info · demo-site-game-info-page
+- **Signal:** “add demo content as currently there is not much text about the game”
+- **Do:** A game page carries real copy about the game: a short description of how it plays, what sets it apart, and how to play in three steps. <!-- rule:265f17bd -->
+
+## 2026-12-01 (d) · Casino game info page, round 5
+- **Signals:** "why does demo cta not have a hover" (the Demo Play stroke's hover was near invisible and changed the border) · "how to play can be blocked" · "content is bleeding into each other" (overview, steps and details ran together).
+- **Do:** Every secondary stroke button lights up on hover (a faint fill); the stroke stays the same. How to play as three outlined blocks, numbered. Clear space between page sections, so each reads as its own block.
+- **Don't:** A hover you can't see, or one that changes the border. Sections stacked so tight they read as one run of text.
+- **Build note:** Lumen colours are plain CSS variables, so Tailwind's `/opacity` shortcuts (`bg-foreground/60`, `border-foreground/25`) silently don't render. Use `color-mix`, and label it `border-[color:color-mix(...)]` inside `cn()`, or tailwind-merge reads it as a width and drops the border.
+
+### 2026-12-01 — Seen again: Hover lights the surface up subtly (bg-accent); borders and strokes ne
+- **Sentiment:** positive (repeated 2×)
+- **Surface:** polish · demo-site-game-info-page
+- **Signal:** “why does demo cta not have a hover”
+- **Do:** Hover lights the surface up subtly (bg-accent); borders and strokes never change on hover, and light-mode hover is a whisper. <!-- rule:aae38fc0 -->
+
+### 2026-12-01 — How to play sits in three outlined, numbered blocks (in a row on deskt
+- **Sentiment:** positive
+- **Surface:** game info · demo-site-game-info-page
+- **Signal:** “how to play can be blocked”
+- **Do:** How to play sits in three outlined, numbered blocks (in a row on desktop, stacked rows on phone), never as a loose list. <!-- rule:aa131724 -->
+
+### 2026-12-01 — Don't let page sections run into each other: give each section clear s
+- **Sentiment:** negative
+- **Surface:** polish · demo-site-game-info-page
+- **Signal:** “content is bleeding into each other”
+- **Don’t:** Don't let page sections run into each other: give each section clear space (about 64–80px on desktop) and a heading, so it reads as its own block. <!-- rule:8901a667 -->
+
+## 2026-12-01 (e) · Casino game info page, round 6
+- **Signal:** "instead of gradienbt will be a blur of the game of the game cover" (the hero had a card-coloured gradient over a faint blur of the art).
+- **Do:** The hero background is the game's own cover, blurred heavily and dimmed evenly, so every game's page takes its colours from its art. Text and the Demo stroke on it are white in both themes.
+- **Don't:** A gradient wash over a game hero.
+
+### 2026-12-01 — A game page's hero background is the game's own cover, blurred heavily
+- **Sentiment:** positive
+- **Surface:** game info · demo-site-game-info-page
+- **Signal:** “instead of gradienbt will be a blur of the game of the game cover”
+- **Do:** A game page's hero background is the game's own cover, blurred heavily with an even dim, never a gradient; text and stroke buttons on it are white in both themes. <!-- rule:bfbd0598 -->
+
+
+## 2026-12-01 (f) · Casino search guardrails
+- **Signal:** "when i type 1 letter the search should give results i think we need performance guardrails in place, maybe show maz 25 games and a load more for rest of results, as i feel this could strain on api to load evet game with A at once, then delting a and pressing b this may cause issue right?"
+- **Do:** Search from one letter, in pages (24) with Load more; wait for a pause in typing, cancel stale requests, cache recent queries. See `SEARCH.md`.
+- **Don't:** Load every match at once, or send a request on every keystroke.
+
+### 2026-12-01 — Search answers from one letter but in pages of 24 with Load more; it w
+- **Sentiment:** positive
+- **Surface:** search · demo-site-search
+- **Signal:** “maybe show maz 25 games and a load more for rest of results”
+- **Do:** Search answers from one letter but in pages of 24 with Load more; it waits for a pause in typing, cancels requests it no longer needs and caches recent queries, so it never loads the whole catalogue or fires on every keystroke. <!-- rule:547665ba -->
+
+## 2026-12-01 (g) · Casino game info page, round 7 (new direction)
+- **Signals:** "ok different direction, more like this on the right showing recommend games or our top games game for you, this can remain sticky on scroll, but i like this version, lots of content and benifits seo, only for logged out, dont have follow, just Real Play Demo Play CTA" (reference: Stake's game page) · then "REMOVE THIS" (the Exclusives shelf under the page).
+- **Do:** A long-form game page for SEO: one article (header, Description and Game statistics tabs, paytable, features, RTP, deposit, related links, game information table) beside a sticky Games for you rail. Only Play for Real and Demo Play.
+- **Don't:** A Follow button; an Exclusives shelf under the game page.
+
+### 2026-12-01 — A logged-out game page is a long, content-rich article for SEO (how to
+- **Sentiment:** positive
+- **Surface:** game info · demo-site-game-info-page
+- **Signal:** “i like this version, lots of content and benifits seo”
+- **Do:** A logged-out game page is a long, content-rich article for SEO (how to play, paytable, features, RTP and bet range, deposits, related games, a game information table) beside a sticky Games for you rail; the only actions are Play for Real and Demo Play. <!-- rule:b48c5adc -->
+
+### 2026-12-01 — Don't put an Exclusives shelf (or a Follow button) on a game page; rec
+- **Sentiment:** negative
+- **Surface:** game info · demo-site-game-info-page
+- **Signal:** “REMOVE THIS”
+- **Don’t:** Don't put an Exclusives shelf (or a Follow button) on a game page; recommendations live in the rail. <!-- rule:46c64ea9 -->

@@ -11,6 +11,7 @@ import React, {
 } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import type { CasinoLobbyGame } from '@/lib/lumen/casino-lobby-catalog'
+import { gameInfoHref, rememberGameForInfo } from '@/lib/lumen/casino-game-info'
 import { flashVipClaimToast } from '@/components/lumen/vip-claim-toast'
 import { toast } from '@/components/ui/sonner'
 import {
@@ -304,9 +305,11 @@ type ShellContextValue = {
   launchGame: (
     game: CasinoLobbyGame,
     originEl?: HTMLElement | null,
-    /** `skipFunds` — open even on an empty wallet (V5 mini player → full screen). */
-    opts?: { freeSpins?: boolean; skipFunds?: boolean },
+    /** `skipFunds` — open even on an empty wallet (V5 mini player → full screen). `demo` — fun money, no account needed. */
+    opts?: { freeSpins?: boolean; skipFunds?: boolean; demo?: boolean },
   ) => void
+  /** The open game is a demo (fun money): no jackpot, no favourites, nothing settles on close. */
+  launchedDemo: boolean
   closeGameLauncher: () => void
   /** Settled wallet balance */
   balance: number
@@ -775,6 +778,8 @@ export function ShellProvider({
   const [navOpen, setNavOpen] = useState(false)
   const [casinoSearchOpen, setCasinoSearchOpen] = useState(false)
   const [launchedGame, setLaunchedGame] = useState<CasinoLobbyGame | null>(null)
+  const [launchedDemo, setLaunchedDemo] = useState(false)
+  const demoSessionRef = React.useRef(false)
   const [navigating, setNavigating] = useState(false)
   const [pendingHref, setPendingHref] = useState<string | null>(null)
   /* Soft-nav destination drives product chrome (sidebar) before the route lands. */
@@ -1148,6 +1153,7 @@ export function ShellProvider({
   }, [pathname])
 
   const openAuthRef = React.useRef<(view?: AuthModalView) => void>(() => {})
+  const startNavigatingRef = React.useRef<(href?: string) => void>(() => {})
 
   const isFavorite = useCallback(
     (gameId: string) => favoriteGameIds.includes(gameId),
@@ -1169,11 +1175,26 @@ export function ShellProvider({
   const launchGame = useCallback((
     game: CasinoLobbyGame,
     originEl?: HTMLElement | null,
-    opts?: { freeSpins?: boolean; skipFunds?: boolean },
+    opts?: { freeSpins?: boolean; skipFunds?: boolean; demo?: boolean },
   ) => {
     setCasinoSearchOpen(false)
+    if (opts?.demo) {
+      /* Demo Play (game info page): fun money, no account — straight to the launcher. */
+      freeSpinsSessionRef.current = false
+      exitToCasinoOnCloseRef.current = false
+      demoSessionRef.current = true
+      setLaunchedDemo(true)
+      setLaunchedGame(game)
+      return
+    }
+    demoSessionRef.current = false
+    setLaunchedDemo(false)
     if (!loggedInRef.current) {
-      openAuthRef.current('login')
+      /* Logged out: the game's own page (art, RTP, lines, bonus game, Join / Login), not the login pop-up. */
+      const href = gameInfoHref(game)
+      rememberGameForInfo(game)
+      startNavigatingRef.current(href)
+      router.push(href)
       return
     }
     const asFreeSpins = Boolean(opts?.freeSpins)
@@ -1270,6 +1291,12 @@ export function ShellProvider({
     const session = launchedGameRef.current
     const hadSession = session != null
     const launchOrigin = rakebackOriginRef.current
+    if (demoSessionRef.current) {
+      demoSessionRef.current = false
+      setLaunchedDemo(false)
+      setLaunchedGame(null)
+      return
+    }
     setLaunchedGame(null)
     if (!hadSession || !loggedInRef.current) return
 
@@ -1521,6 +1548,7 @@ export function ShellProvider({
     setAuthOpen(true)
   }, [])
   openAuthRef.current = openAuth
+  startNavigatingRef.current = startNavigating
 
   const refreshDailySpin = useCallback(() => {
     setVipRewards((prev) => {
@@ -2152,6 +2180,7 @@ export function ShellProvider({
       casinoSearchOpen,
       setCasinoSearchOpen,
       launchedGame,
+      launchedDemo,
       launchGame,
       closeGameLauncher,
       balance,
@@ -2252,6 +2281,7 @@ export function ShellProvider({
       lastPlayedGame,
       launchGame,
       launchedGame,
+      launchedDemo,
       loggedIn,
       toggleFavorite,
       navOpen,

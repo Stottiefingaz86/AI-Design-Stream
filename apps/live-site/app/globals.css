@@ -3585,3 +3585,16 @@ body:has([data-name="combo-builder"]) [data-cashier-redirect] {
 @media (prefers-reduced-motion: reduce) {
   .v5-stake-attn, .v5-caret { animation: none; }
 }
+
+/* V5 · phones — keep the whole app below the status bar. With viewport-fit=cover, newer iOS Safari
+ * draws the page under the status bar, where taps scroll-to-top instead of reaching the page — the
+ * quick links (Home / Casino / Sports…) sat right there and needed several taps. Zero inset elsewhere. */
+@media (max-width: 1023px) {
+  html[data-site-version='v5'] [data-name='Product Page'] {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  /* Quick links fill the row height — the whole strip is the tap target, not just the label. */
+  html[data-site-version='v5'] [data-name='product-chips'] nav > a {
+    height: 2.75rem;
+  }
+}

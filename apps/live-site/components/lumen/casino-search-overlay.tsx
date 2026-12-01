@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { IconFilter, IconSearch, IconX } from '@tabler/icons-react'
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Typography } from '@/components/ui/typography'
 import { CasinoGameTile } from '@/components/lumen/casino-game-tile'
+import { Skeleton } from '@/components/lumen/casino-lobby-skeleton'
 import { useShellOptional } from '@/components/site/shell-context'
 import {
   LIVE_GAMES,
@@ -15,6 +16,15 @@ import {
   ORIGINALS_GAMES,
   type CasinoLobbyGame,
 } from '@/lib/lumen/casino-lobby-catalog'
+import {
+  SEARCH_DEBOUNCE_MS,
+  SEARCH_MAX_QUERY,
+  SEARCH_PAGE_SIZE,
+  isAbortError,
+  normalizeQuery,
+  peekSearch,
+  searchGames,
+} from '@/lib/lumen/casino-search'
 import { cn } from '@/lib/utils'
 
 /** Figma Casino Master Search `536:264454` — empty enabled / recommended. */
@@ -24,11 +34,8 @@ const RECOMMENDED: CasinoLobbyGame[] = [
   ...NEW_GAMES.slice(0, 2),
 ]
 
-const SEARCHABLE: CasinoLobbyGame[] = [
-  ...ORIGINALS_GAMES,
-  ...LIVE_GAMES,
-  ...NEW_GAMES,
-]
+/** Results on screen for one query; more pages are appended by "Load more". */
+type Results = { q: string; games: CasinoLobbyGame[]; total: number }
 
 const POP_IN = {
   initial: { opacity: 0, scale: 0.96, y: 10 },
@@ -54,17 +61,75 @@ export function CasinoSearchOverlay({
   const [mounted, setMounted] = useState(false)
   const shell = useShellOptional()
 
-  const trimmed = query.trim()
-  const results = useMemo(() => {
-    if (!trimmed) return []
-    const q = trimmed.toLowerCase()
-    return SEARCHABLE.filter(
-      (g) => g.title.toLowerCase().includes(q) || g.tag.toLowerCase().includes(q),
-    )
-  }, [trimmed])
+  const q = normalizeQuery(query)
+  const [results, setResults] = useState<Results | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [retry, setRetry] = useState(0)
+  const moreRef = useRef<AbortController | null>(null)
 
-  const showingResults = trimmed.length > 0
-  const games = showingResults ? results : RECOMMENDED
+  /*
+   * Guardrails: wait for a pause in typing, ask for one page, cancel what is no longer needed.
+   * "a" → delete → "b" sends one request for "b"; the "a" request is never sent or is cancelled.
+   */
+  useEffect(() => {
+    moreRef.current?.abort()
+    setLoadingMore(false)
+    setFailed(false)
+    if (!q) {
+      setResults(null)
+      setLoading(false)
+      return
+    }
+    const cached = peekSearch(q)
+    if (cached) {
+      setResults({ q, games: cached.games, total: cached.total })
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    const ctrl = new AbortController()
+    const timer = window.setTimeout(() => {
+      searchGames(q, { offset: 0, limit: SEARCH_PAGE_SIZE, signal: ctrl.signal })
+        .then((page) => {
+          setResults({ q, games: page.games, total: page.total })
+          setLoading(false)
+        })
+        .catch((e) => {
+          if (isAbortError(e)) return
+          setFailed(true)
+          setLoading(false)
+        })
+    }, SEARCH_DEBOUNCE_MS)
+    return () => {
+      window.clearTimeout(timer)
+      ctrl.abort()
+    }
+  }, [q, retry])
+
+  const loadMore = useCallback(() => {
+    if (!results || loadingMore || results.games.length >= results.total) return
+    moreRef.current?.abort()
+    const ctrl = new AbortController()
+    moreRef.current = ctrl
+    setLoadingMore(true)
+    searchGames(results.q, { offset: results.games.length, limit: SEARCH_PAGE_SIZE, signal: ctrl.signal })
+      .then((page) => {
+        setResults((r) => (r && r.q === results.q ? { ...r, games: [...r.games, ...page.games], total: page.total } : r))
+        setLoadingMore(false)
+      })
+      .catch((e) => {
+        if (!isAbortError(e)) setLoadingMore(false)
+      })
+  }, [results, loadingMore])
+
+  const showingResults = q.length > 0
+  /** Results for the current query; while the next one loads, the last results stay on screen, dimmed. */
+  const current = results && results.q === q ? results : null
+  const stale = showingResults && loading && results !== null
+  const games = showingResults ? (results?.games ?? []) : RECOMMENDED
+  const remaining = current ? current.total - current.games.length : 0
 
   useEffect(() => {
     setMounted(true)
@@ -123,6 +188,10 @@ export function CasinoSearchOverlay({
                   ref={inputRef}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
+                  maxLength={SEARCH_MAX_QUERY}
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="search"
                   placeholder="Search"
                   aria-label="Search games"
                   className={cn(
@@ -153,27 +222,69 @@ export function CasinoSearchOverlay({
             </div>
 
             <div className="flex flex-1 flex-col gap-4 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
-              <Typography as="h2" id={titleId} shape="h4" weight="semibold">
-                {showingResults ? `Results for “${trimmed}”` : 'Recommended games'}
-              </Typography>
+              <div className="flex items-baseline justify-between gap-4">
+                <Typography as="h2" id={titleId} shape="h4" weight="semibold">
+                  {showingResults ? `Results for “${query.trim()}”` : 'Recommended games'}
+                </Typography>
+                {showingResults ? (
+                  <p aria-live="polite" className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                    {current && !loading ? `${current.total} ${current.total === 1 ? 'game' : 'games'}` : 'Searching…'}
+                  </p>
+                ) : null}
+              </div>
 
-              {showingResults && games.length === 0 ? (
-                <div className="rounded-[10px] border border-border bg-card px-4 py-12 text-center text-sm text-muted-foreground shadow-[0_0_16px_rgba(0,0,0,0.06)]">
-                  No games match “{trimmed}”.
+              {failed ? (
+                <div className="flex flex-col items-center gap-4 rounded-[10px] border border-border px-4 py-12 text-center text-sm text-muted-foreground">
+                  Search isn’t available right now.
+                  <Button type="button" variant="outline" className="bg-transparent" onClick={() => setRetry((n) => n + 1)}>
+                    Try again
+                  </Button>
                 </div>
-              ) : (
-                <div
-                  className={cn(
-                    'grid gap-3',
-                    'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8',
-                  )}
-                >
-                  {games.map((game) => (
-                    <div key={`${showingResults ? 'r' : 'rec'}-${game.id}`} className="flex justify-center">
-                      <CasinoGameTile game={game} onLaunch={shell?.launchGame} />
+              ) : showingResults && loading && !results ? (
+                <div aria-hidden className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <div key={i} className="flex justify-center">
+                      <Skeleton className="h-[207px] w-[152px]" />
                     </div>
                   ))}
                 </div>
+              ) : showingResults && current && !loading && current.total === 0 ? (
+                <div className="rounded-[10px] border border-border px-4 py-12 text-center text-sm text-muted-foreground">
+                  No games match “{query.trim()}”.
+                </div>
+              ) : (
+                <>
+                  <div
+                    aria-busy={stale}
+                    className={cn(
+                      'grid gap-3 transition-opacity duration-150',
+                      'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8',
+                      stale && 'opacity-50',
+                    )}
+                  >
+                    {games.map((game) => (
+                      <div key={`${showingResults ? 'r' : 'rec'}-${game.id}`} className="flex justify-center">
+                        <CasinoGameTile game={game} onLaunch={shell?.launchGame} />
+                      </div>
+                    ))}
+                  </div>
+                  {showingResults && current && !loading && remaining > 0 ? (
+                    <div data-name="search-load-more" className="flex flex-col items-center gap-3 pt-4">
+                      <p className="text-sm tabular-nums text-muted-foreground">
+                        Showing {current.games.length} of {current.total}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-10 min-w-[160px] bg-transparent px-6 font-semibold"
+                        disabled={loadingMore}
+                        onClick={loadMore}
+                      >
+                        {loadingMore ? 'Loading…' : 'Load more'}
+                      </Button>
+                    </div>
+                  ) : null}
+                </>
               )}
             </div>
           </div>

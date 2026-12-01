@@ -56,3 +56,11 @@ When writing Cursor / other-agent prompts or handoff packs:
 - Re-trying a rejected pattern with a small tweak (OTP stripe → OTP card)  
 - Treating anger as tone only — extract the **Don't**  
 - Pasting raw chat history or naming prior companies instead of the design rule  
+
+## Reach the Design Agent (every time)
+
+The Design Agent (`../design-studio`, beside this repo) designs from the same taste, but it only learns through its own loop. Notes written only here never reach it.
+
+1. **Durable rule** → also run, from the demo-site root: `node ../design-studio/scripts/learn.mjs --file <NOTE> --do|--dont "<rule>" --why "<reason>" --quote "<Chris's words>" --project <slug>`. It goes on the Design Agent's Taste page for Chris to keep or undo, and its reviewer enforces it from the next run.
+2. **A design Chris calls great** → `node ../design-studio/scripts/learn.mjs --signal like --project <slug> --text "<what, and why it worked>"`, and make that surface's note (e.g. `SPORTS_V5_COMBOS.md`) say it is the reference to build from.
+3. **End of the session** → `node ../design-studio/scripts/taste-sync.mjs`. It copies new notes both ways and merges `FEEDBACK_LOG.md`, so `.cursor/knowledge/chris-taste` and the Design Agent's notes stay one set.

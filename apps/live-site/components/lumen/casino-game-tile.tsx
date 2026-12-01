@@ -187,6 +187,8 @@ export function CasinoGameTile({
       <img
         src={game.imageSrc}
         alt=""
+        loading="lazy"
+        decoding="async"
         className="absolute inset-0 size-full rounded-[10px] object-cover"
       />
       {/* Originals / hideTitle art already includes title + brand — no bottom fade. */}

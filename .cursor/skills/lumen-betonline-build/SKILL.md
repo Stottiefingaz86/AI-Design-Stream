@@ -149,3 +149,5 @@ Detail catalog: [patterns.md](patterns.md).
 | `rounded-full` sheet close | `rounded-lg hover:bg-accent` |
 | Body portal with only Tailwind `z-*` | Carve-out + fixed `z≥250` in `globals.css` (VIP Hub is 200) |
 | Flat muted Daily Spin wedges | Jackpot wheel: radial fills, neon rim, `/jackpot/*` assets |
+| `bg-foreground/60`, `border-foreground/25` (Lumen colours are CSS vars: `/opacity` silently renders nothing) | `bg-[color:color-mix(in_srgb,var(--foreground)_60%,transparent)]`; keep the `color:` label so `cn()` doesn't drop `border` |
+| Mobile dock clearance (`pb-24`) on the page or content wrapper (stacks into a gap above the SEO block) | One `dock-clearance` spacer after the footer in `shell-frame.tsx`; pages keep small mobile bottom padding |

@@ -1,0 +1,132 @@
+/**
+ * Casino game search: the contract front-end builds against, with a stand-in for the API.
+ *
+ * Guardrails (the spec):
+ * - One letter is enough to search, but results come in pages of SEARCH_PAGE_SIZE (24: fills every
+ *   row of the 2/3/4/6/8-column grid). "Load more" asks for the next page; never the whole catalogue.
+ * - The overlay waits SEARCH_DEBOUNCE_MS after the last keystroke before asking, and cancels the
+ *   request it no longer needs (AbortSignal). Typing "a", deleting it and typing "b" sends one request.
+ * - Pages are cached per query for a few minutes, so going back to an earlier query is instant.
+ * - Queries are trimmed, lower-cased, spaces collapsed and capped at SEARCH_MAX_QUERY characters.
+ * - Ranking: title starts with the query, then a word in the title starts with it, then it appears anywhere.
+ *
+ * The API should mirror this: GET /casino/search?q=&offset=&limit= → { games, total }, with the limit
+ * capped on the server (50), a search index rather than a table scan, and a per-session rate limit.
+ */
+import {
+  LIVE_BACCARAT_GAMES,
+  LIVE_BLACKJACK_GAMES,
+  LIVE_GAMES,
+  LIVE_OTHER_GAMES,
+  LIVE_POKER_GAMES,
+  LIVE_ROULETTE_GAMES,
+  LIVE_VIP_TABLES,
+  ORIGINALS_GAMES,
+  type CasinoLobbyGame,
+} from '@/lib/lumen/casino-lobby-catalog'
+
+export const SEARCH_PAGE_SIZE = 24
+export const SEARCH_DEBOUNCE_MS = 250
+export const SEARCH_MAX_QUERY = 64
+const SERVER_MAX_LIMIT = 50
+const CACHE_TTL_MS = 5 * 60 * 1000
+const CACHE_MAX = 50
+
+export type SearchPage = { games: CasinoLobbyGame[]; total: number }
+
+/** Trim, lower-case, collapse spaces, cap the length. */
+export function normalizeQuery(raw: string): string {
+  return raw.trim().replace(/\s+/g, ' ').toLowerCase().slice(0, SEARCH_MAX_QUERY)
+}
+
+/** The demo catalogue, one entry per game (the lobby repeats tiles across shelves). */
+const INDEX: CasinoLobbyGame[] = (() => {
+  const seen = new Set<string>()
+  const out: CasinoLobbyGame[] = []
+  for (const g of [
+    ...ORIGINALS_GAMES,
+    ...LIVE_GAMES,
+    ...LIVE_VIP_TABLES,
+    ...LIVE_BLACKJACK_GAMES,
+    ...LIVE_BACCARAT_GAMES,
+    ...LIVE_ROULETTE_GAMES,
+    ...LIVE_POKER_GAMES,
+    ...LIVE_OTHER_GAMES,
+  ]) {
+    const key = g.title.toLowerCase()
+    if (seen.has(key) || /lorem ipsum/i.test(g.title)) continue
+    seen.add(key)
+    out.push(g)
+  }
+  return out
+})()
+
+function rank(title: string, q: string): number {
+  const t = title.toLowerCase()
+  if (t.startsWith(q)) return 0
+  if (t.split(/[\s'’-]+/).some((w) => w.startsWith(q))) return 1
+  return t.includes(q) ? 2 : -1
+}
+
+const cache = new Map<string, { page: SearchPage; at: number }>()
+const cacheKey = (q: string, offset: number, limit: number) => `${q}|${offset}|${limit}`
+
+/** A cached page, if there is a fresh one. Lets the overlay skip the wait entirely. */
+export function peekSearch(q: string, offset = 0, limit = SEARCH_PAGE_SIZE): SearchPage | null {
+  const hit = cache.get(cacheKey(q, offset, limit))
+  if (!hit) return null
+  if (Date.now() - hit.at > CACHE_TTL_MS) {
+    cache.delete(cacheKey(q, offset, limit))
+    return null
+  }
+  return hit.page
+}
+
+function remember(key: string, page: SearchPage) {
+  cache.delete(key)
+  cache.set(key, { page, at: Date.now() })
+  while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string)
+}
+
+function abortError() {
+  return new DOMException('Search cancelled', 'AbortError')
+}
+
+export function isAbortError(e: unknown): boolean {
+  return e instanceof DOMException && e.name === 'AbortError'
+}
+
+/**
+ * One page of results. Stand-in for the API: same contract, a little network latency,
+ * honours the AbortSignal. Swap the body for a fetch when the endpoint exists.
+ */
+export function searchGames(
+  rawQuery: string,
+  { offset = 0, limit = SEARCH_PAGE_SIZE, signal }: { offset?: number; limit?: number; signal?: AbortSignal } = {},
+): Promise<SearchPage> {
+  const q = normalizeQuery(rawQuery)
+  const size = Math.max(1, Math.min(limit, SERVER_MAX_LIMIT))
+  const key = cacheKey(q, offset, size)
+  const cached = peekSearch(q, offset, size)
+  if (cached) return Promise.resolve(cached)
+  if (!q) return Promise.resolve({ games: [], total: 0 })
+  if (signal?.aborted) return Promise.reject(abortError())
+
+  return new Promise<SearchPage>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      const matches = INDEX.map((g) => ({ g, r: rank(g.title, q) }))
+        .filter((m) => m.r >= 0)
+        .sort((a, b) => a.r - b.r || a.g.title.localeCompare(b.g.title))
+        .map((m) => m.g)
+      const page = { games: matches.slice(offset, offset + size), total: matches.length }
+      remember(key, page)
+      resolve(page)
+    }, 160 + Math.round(Math.random() * 160))
+    function onAbort() {
+      window.clearTimeout(timer)
+      reject(abortError())
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
+}
