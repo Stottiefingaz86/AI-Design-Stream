@@ -100,6 +100,8 @@ function SiteVersionList({ currentId }: { currentId: SiteVersionId }) {
 
 /** The changelog or the journey maps, launched over the page — closing returns to where you were. */
 function DesignLibraryOverlay({ href, title, onClose }: { href: string; title: string; onClose: () => void }) {
+  const frame = useRef<HTMLIFrameElement>(null)
+  const [copied, setCopied] = useState(false)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -107,19 +109,41 @@ function DesignLibraryOverlay({ href, title, onClose }: { href: string; title: s
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
+  /* The page you're on inside the overlay — its URL carries the version, item, journey and step. */
+  const current = () => {
+    try {
+      return frame.current?.contentWindow?.location.href ?? new URL(href, window.location.origin).href
+    } catch {
+      return new URL(href, window.location.origin).href
+    }
+  }
   return (
     <div data-design-agent-app="" role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[400] flex flex-col bg-background">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3 md:px-4">
         <span className="text-sm font-bold text-foreground">{title}</span>
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(current())
+              setCopied(true)
+              window.setTimeout(() => setCopied(false), 1500)
+            } catch {
+              /* clipboard blocked */
+            }
+          }}
           className="ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
+        >
+          {copied ? 'Copied' : 'Copy link'}
+        </button>
+        <button
+          type="button"
+          onClick={() => window.open(current(), '_blank', 'noopener')}
+          className="inline-flex h-8 items-center gap-1 rounded-full border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
         >
           New tab
           <IconChevronRight className="size-3.5" strokeWidth={2.5} />
-        </a>
+        </button>
         <button
           type="button"
           aria-label="Close"
@@ -129,7 +153,7 @@ function DesignLibraryOverlay({ href, title, onClose }: { href: string; title: s
           <IconX className="size-4" strokeWidth={2.5} />
         </button>
       </div>
-      <iframe src={href} title={title} className="min-h-0 w-full flex-1 border-0" />
+      <iframe ref={frame} src={href} title={title} className="min-h-0 w-full flex-1 border-0" />
     </div>
   )
 }

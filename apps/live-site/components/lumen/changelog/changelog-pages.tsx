@@ -143,14 +143,15 @@ function Tag({ children, className }: { children: ReactNode; className?: string 
   )
 }
 
-function CopyLink({ path }: { path: string }) {
+/** Copies the page's own URL (it carries the version, section and item), or a given path. */
+function CopyLink({ path }: { path?: string }) {
   const [done, setDone] = useState(false)
   return (
     <button
       type="button"
       onClick={async () => {
         try {
-          await navigator.clipboard.writeText(`${window.location.origin}${path}`)
+          await navigator.clipboard.writeText(path ? `${window.location.origin}${path}` : window.location.href)
           setDone(true)
           window.setTimeout(() => setDone(false), 1500)
         } catch {
@@ -313,10 +314,28 @@ function Pipeline({ changes }: { changes: ChangeEntry[] }) {
 
 // ─── The app ───────────────────────────────────────────────────
 
+const VERSION_SLUGS: readonly string[] = ['v1', 'v2', 'v3', 'v5']
+const SECTION_SLUGS: readonly string[] = ['elements', 'changes', 'board']
+/** The library's URLs: /changelog/<version>/<section>/<item?> — copy one and it opens the same view. */
+const libraryUrl = (v: SiteVersionId, s: Section, item?: string | null) => `/changelog/${v}/${s}${item ? `/${item}` : ''}`
+function storedValue(key: string) {
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
 export function LibraryApp() {
-  const params = useParams<{ id?: string }>()
+  const params = useParams<{ id?: string; section?: string; item?: string }>()
   const router = useRouter()
-  const raw = params?.id ? decodeURIComponent(String(params.id)) : null
+  const p1 = params?.id ? decodeURIComponent(String(params.id)) : null
+  const p2 = params?.section ? decodeURIComponent(String(params.section)) : null
+  const p3 = params?.item ? decodeURIComponent(String(params.item)) : null
+  const urlVersion = p1 && VERSION_SLUGS.includes(p1.toLowerCase()) ? (p1.toLowerCase() as SiteVersionId) : null
+  const urlSection = urlVersion && p2 && SECTION_SLUGS.includes(p2) ? (p2 as Section) : null
+  /* The item: /changelog/v5/changes/DS-0026, or an older /changelog/DS-0026 link. */
+  const raw = urlVersion ? p3 : p1
   const routeChange = raw && /^ds-\d+$/i.test(raw) ? changeById(raw) : undefined
   const routeElement = raw && !routeChange ? elementById(raw) : undefined
   const missing = !!raw && !routeChange && !routeElement
@@ -332,8 +351,44 @@ export function LibraryApp() {
   const searchRef = useRef<HTMLInputElement>(null)
   const detailRef = useRef<HTMLDivElement>(null)
 
+  /* The URL decides the version and section. */
+  useEffect(() => {
+    if (urlVersion) setVersion(urlVersion)
+    if (urlSection) setSection(urlSection)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlVersion, urlSection])
+
+  /* A URL without a version (/changelog, or an older /changelog/DS-0026 link) is rewritten to the full one. */
+  useEffect(() => {
+    if (urlVersion || missing) return
+    const storedV = storedValue('library:version')
+    const storedS = storedValue('library:section')
+    const v: SiteVersionId = routeElement
+      ? routeElement.version
+      : routeChange && routeChange.version !== 'all'
+        ? homeVersion(routeChange)
+        : storedV && VERSION_SLUGS.includes(storedV)
+          ? (storedV as SiteVersionId)
+          : 'v1'
+    const s: Section = routeElement
+      ? 'elements'
+      : routeChange
+        ? storedS === 'board'
+          ? 'board'
+          : 'changes'
+        : storedS && SECTION_SLUGS.includes(storedS)
+          ? (storedS as Section)
+          : 'elements'
+    router.replace(libraryUrl(v, s, raw), { scroll: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p1, p2, p3])
+
   /* Opening a link to a change or an element brings its version (and section) along. */
   useEffect(() => {
+    if (urlVersion) {
+      detailRef.current?.scrollTo({ top: 0 })
+      return
+    }
     if (routeChange) {
       /* "All versions" changes stay in whichever version you're browsing. */
       if (routeChange.version !== 'all') setVersion(homeVersion(routeChange))
@@ -346,20 +401,26 @@ export function LibraryApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raw])
 
-  const go = (id: string) => router.push(`/changelog/${id}`, { scroll: false })
-  const home = () => router.push('/changelog', { scroll: false })
+  const go = (id: string) => {
+    const change = /^ds-\d+$/i.test(id) ? changeById(id) : undefined
+    const element = change ? undefined : elementById(id)
+    const v: SiteVersionId = element ? element.version : change && change.version !== 'all' ? homeVersion(change) : version
+    const s: Section = element ? 'elements' : section === 'board' ? 'board' : 'changes'
+    router.push(libraryUrl(v, s, id), { scroll: false })
+  }
+  const home = () => router.push(libraryUrl(version, section), { scroll: false })
   const pickVersion = (v: SiteVersionId) => {
     setVersion(v)
     setGroupF('all')
     setAreaF([])
     setStatusF([])
-    if (raw) home()
+    router.push(libraryUrl(v, section), { scroll: false })
   }
   const pickSection = (s: Section) => {
     setSection(s)
     const kind = routeChange ? 'change' : routeElement ? 'element' : null
     const fits = (kind === 'change' && (s === 'changes' || s === 'board')) || (kind === 'element' && s === 'elements')
-    if (raw && !fits) home()
+    router.push(libraryUrl(version, s, raw && fits ? raw : null), { scroll: false })
   }
 
   // Lists for this version
@@ -1034,7 +1095,7 @@ function ChangeDetail({ change, onBack, go, order }: { change: ChangeEntry; onBa
             >
               <IconChevronDown className="size-4" stroke={2.25} />
             </button>
-            <CopyLink path={`/changelog/${change.id}`} />
+            <CopyLink />
           </>
         }
       />
@@ -1194,7 +1255,7 @@ function ElementDetail({ el, onBack, go }: { el: LibElement; onBack?: () => void
             <span className="truncate">{el.group}</span>
           </>
         }
-        actions={<CopyLink path={`/changelog/${el.id}`} />}
+        actions={<CopyLink />}
       />
       <div className="mx-auto max-w-[1100px] px-4 pb-16 pt-6 md:px-8 md:pt-8">
         <div className="flex flex-wrap items-center gap-2">

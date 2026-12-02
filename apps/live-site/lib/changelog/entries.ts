@@ -601,6 +601,26 @@ export const CHANGES: ChangeEntry[] = [
     files: ['components/site/intercom-fab.tsx'],
     related: ['DS-0026'],
   },
+  {
+    id: 'DS-0028',
+    title: 'Shareable URLs for the changelog, journeys and the Intercom layer',
+    date: '2026-12-02',
+    version: 'all',
+    area: 'Tooling',
+    status: 'review',
+    summary: 'Every view has its own URL — version, section, item, journey and step — and a Copy link button, so any view can be shared.',
+    why: 'Chris: “why do we not have url for journeys and changelog? how can i share to people … also do this when selecting versions, add the slug in url”.',
+    delta: [
+      { before: 'Changelog version and section lived in the browser; links only named an item.', after: '/changelog/v5/changes/DS-0026, /changelog/v1/elements/v1-cashier, /changelog/v5/board — older links are rewritten to these.' },
+      { before: 'Journeys: version and view were not in the URL; the step you were on wasn’t either.', after: '/journeys/v5, /journeys/v1/lifecycle, /journeys/welcome-bonus/3 — the step follows your scroll.' },
+      { before: 'The Intercom layer hid the URL; New tab opened where it started.', after: 'Copy link and New tab use the page you’re on inside the layer.' },
+    ],
+    userCases: ['As Chris, I want to copy the link to exactly what I’m looking at, so that I can share it with the team.'],
+    states: ['Opening /changelog or an older item link lands on the full URL with its version and section.', 'Copy link turns to “Copied” for 1.5s.'],
+    links: [{ label: 'Changelog', href: '/changelog' }, { label: 'Journey maps', href: '/journeys' }],
+    files: ['components/lumen/changelog/changelog-pages.tsx', 'components/lumen/journeys/journeys-app.tsx', 'components/site/intercom-fab.tsx', 'app/changelog/[id]/[section]/…', 'app/journeys/[id]/[step]/page.tsx'],
+    related: ['DS-0026', 'DS-0027'],
+  },
 ]
 
 export function changeById(id: string): ChangeEntry | undefined {

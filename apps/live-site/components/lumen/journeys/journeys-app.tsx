@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import {
   IconAlertTriangle,
   IconAppWindow,
@@ -16,6 +16,7 @@ import {
   IconClock,
   IconFlag,
   IconInbox,
+  IconLink,
   IconListDetails,
   IconMessage2,
   IconRefresh,
@@ -169,7 +170,7 @@ function NoteCard({ note, decide, context }: { note: JourneyFeedback; decide: (i
     <li data-name="feedback-note" className="rounded-xl border border-border bg-card px-3.5 py-3">
       {context ? (
         <Link
-          href={`/journeys/${note.journeyId}?step=${note.step + 1}`}
+          href={`/journeys/${note.journeyId}/${note.step + 1}`}
           className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
         >
           {journey?.title ?? note.journeyId} · Step {note.step + 1} {note.stepTitle ? `· ${note.stepTitle}` : ''}
@@ -467,9 +468,10 @@ function StepList({
 
   const goTo = (n: number) => refs.current[n]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
-  /* ?step=3 (from the feedback inbox) opens on that step. */
+  /* /journeys/welcome-bonus/3 (or an older ?step=3) opens on that step. */
   useEffect(() => {
-    const n = Number(new URLSearchParams(window.location.search).get('step')) - 1
+    const fromPath = window.location.pathname.match(/\/journeys?\/[^/]+\/(\d+)\/?$/)?.[1]
+    const n = Number(fromPath ?? new URLSearchParams(window.location.search).get('step')) - 1
     if (!(n > 0)) return
     const t = window.setTimeout(() => refs.current[n]?.scrollIntoView({ block: 'center' }), 250)
     return () => window.clearTimeout(t)
@@ -755,10 +757,11 @@ function FirstWeekMap({ version }: { version: SiteVersionId }) {
   )
 }
 
-function Home({ version }: { version: SiteVersionId }) {
+type HomeView = 'week' | 'lifecycle'
+
+function Home({ version, view, onView }: { version: SiteVersionId; view: HomeView; onView: (v: HomeView) => void }) {
   const list = JOURNEYS.filter((j) => j.version === version)
   const hasWeek = FIRST_WEEK.some((ph) => ph.journeys.some((id) => journeyById(id)?.version === version))
-  const [view, setView] = useState<'week' | 'lifecycle'>('week')
   const shown = hasWeek ? view : 'lifecycle'
   return (
     <div className="mx-auto w-full max-w-[1360px] px-4 pb-20 pt-8 md:px-8 md:pt-12">
@@ -782,7 +785,7 @@ function Home({ version }: { version: SiteVersionId }) {
               <button
                 key={id}
                 type="button"
-                onClick={() => setView(id)}
+                onClick={() => onView(id)}
                 className={cn(
                   'inline-flex h-8 items-center rounded-full px-3 text-xs font-semibold transition-colors',
                   shown === id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
@@ -855,11 +858,46 @@ function JourneyPage({
   )
 }
 
+/** Copies the page's own URL — it carries the version, view, journey and step. */
+function CopyPageLink() {
+  const [done, setDone] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href)
+          setDone(true)
+          window.setTimeout(() => setDone(false), 1500)
+        } catch {
+          /* clipboard blocked */
+        }
+      }}
+      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold transition-colors hover:bg-accent"
+    >
+      {done ? <IconCheck className="size-4 text-success" stroke={2.5} /> : <IconLink className="size-4" stroke={2} />}
+      <span className="hidden sm:inline">{done ? 'Copied' : 'Copy link'}</span>
+    </button>
+  )
+}
+
+const VERSION_SLUGS: readonly string[] = ['v1', 'v2', 'v3', 'v5']
+
 export function JourneysApp() {
-  const params = useParams<{ id?: string }>()
+  /* URLs: /journeys/v1 · /journeys/v1/lifecycle · /journeys/<journey> · /journeys/<journey>/<step> · /journeys/inbox */
+  const params = useParams<{ id?: string; step?: string }>()
+  const router = useRouter()
   const id = params?.id ? decodeURIComponent(String(params.id)) : null
-  const journey = id ? journeyById(id) : undefined
-  const [version, setVersion] = useState<SiteVersionId>('v1')
+  const second = params?.step ? decodeURIComponent(String(params.step)) : null
+  const urlVersion = id && VERSION_SLUGS.includes(id.toLowerCase()) ? (id.toLowerCase() as SiteVersionId) : null
+  const journey = id && !urlVersion ? journeyById(id) : undefined
+  const homeView: HomeView = urlVersion && second === 'lifecycle' ? 'lifecycle' : 'week'
+  const [version, setVersion] = useState<SiteVersionId>(urlVersion ?? 'v1')
+  const pickVersion = (v: SiteVersionId) => router.push(`/journeys/${v}${homeView === 'lifecycle' ? '/lifecycle' : ''}`, { scroll: false })
+  const pickView = (v: HomeView) => router.push(`/journeys/${version}${v === 'lifecycle' ? '/lifecycle' : ''}`, { scroll: false })
+  useEffect(() => {
+    if (urlVersion) setVersion(urlVersion)
+  }, [urlVersion])
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const inbox = id === 'inbox'
@@ -870,7 +908,17 @@ export function JourneysApp() {
   const [stepAt, setStepAt] = useState<{ id: string | null; n: number }>({ id: null, n: 0 })
   const step = stepAt.id === (journey?.id ?? null) ? stepAt.n : 0
   const journeyId = journey?.id ?? null
-  const setStep = useCallback((n: number) => setStepAt((p) => (p.id === journeyId && p.n === n ? p : { id: journeyId, n })), [journeyId])
+  const setStep = useCallback(
+    (n: number) => {
+      setStepAt((p) => (p.id === journeyId && p.n === n ? p : { id: journeyId, n }))
+      /* The URL follows the step you're on, so a copied link opens right there. */
+      if (journeyId) {
+        const path = n > 0 ? `/journeys/${journeyId}/${n + 1}` : `/journeys/${journeyId}`
+        if (window.location.pathname !== path) window.history.replaceState(window.history.state, '', path)
+      }
+    },
+    [journeyId],
+  )
   const feedback = useFeedback()
 
   /* A tool page, not the site: skip the site's arrival logo. */
@@ -906,7 +954,7 @@ export function JourneysApp() {
               <button
                 key={v.id}
                 type="button"
-                onClick={() => setVersion(v.id)}
+                onClick={() => pickVersion(v.id)}
                 className={cn(
                   'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors',
                   version === v.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
@@ -918,11 +966,13 @@ export function JourneysApp() {
             ))}
           </div>
         ) : null}
+        <span className="ml-auto" />
+        <CopyPageLink />
         <Link
           href="/journeys/inbox"
           aria-label={toReview ? `Feedback, ${toReview} to review` : 'Feedback'}
           className={cn(
-            'ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors hover:bg-accent',
+            'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors hover:bg-accent',
             inbox ? 'border-foreground' : 'border-border',
           )}
         >
@@ -952,7 +1002,7 @@ export function JourneysApp() {
       >
         {inbox ? (
           <FeedbackInbox />
-        ) : id && !journey ? (
+        ) : id && !journey && !urlVersion ? (
           <div className="mx-auto max-w-[640px] px-6 py-16">
             <h1 className="text-2xl font-bold">No journey called “{id}”</h1>
             <Link href="/journeys" className="mt-3 inline-block font-semibold underline">
@@ -962,7 +1012,7 @@ export function JourneysApp() {
         ) : journey ? (
           <JourneyPage key={journey.id} journey={journey} step={step} setStep={setStep} phoneBusy={phoneBusy} setSlot={setSlot} />
         ) : (
-          <Home version={version} />
+          <Home version={version} view={homeView} onView={pickView} />
         )}
       </div>
       <PhonePool journey={journey ?? null} step={step} slot={journey ? slot : null} scroller={scroller} onBusy={setPhoneBusy} />
