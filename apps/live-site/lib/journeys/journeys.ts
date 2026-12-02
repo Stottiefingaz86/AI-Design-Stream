@@ -124,9 +124,10 @@ const VERIFY_FILL: LiveAction[] = [
   { tap: '^Complete$' },
   { until: 'Your account is ready' },
 ]
-const TO_WALLET: LiveAction[] = [{ tap: "^Let's Go$" }, { until: 'Crypto' }]
+/** The wallet slides in — let it settle, or a Close tapped too early is ignored. */
+const TO_WALLET: LiveAction[] = [{ tap: "^Let's Go$" }, { until: 'Crypto' }, { wait: 800 }]
 const SIGN_UP_TO_WALLET: LiveAction[] = [...JOIN_OPEN, ...JOIN_FILL, ...VERIFY_FILL, ...TO_WALLET]
-const PICK_BTC: LiveAction[] = [{ tap: '^Bitcoin' }, { until: 'Copy' }]
+const PICK_BTC: LiveAction[] = [{ tap: '^Bitcoin \\(BTC\\)$' }, { until: 'Copy' }]
 const SEND_BTC: LiveAction[] = [{ tap: 'Copy deposit address' }, { until: 'confirm' }]
 const CREDITED: LiveAction[] = [{ until: 'Deposit confirmed', timeout: 15000 }]
 const LOG_IN: LiveAction[] = [
@@ -448,8 +449,8 @@ export const JOURNEYS: Journey[] = [
       start: '/?v=1',
       steps: [
         [...JOIN_OPEN, ...JOIN_FILL, ...VERIFY_FILL],
-        [...TO_WALLET, { tap: '^Close cashier$' }, { wait: 2000 }],
-        [{ tap: 'Deposit' }, { until: 'Crypto' }, ...PICK_BTC, ...SEND_BTC, ...CREDITED],
+        [...TO_WALLET, { moment: true }, { tap: '^Close cashier$' }, { until: 'Welcome message', timeout: 6000 }],
+        [{ tap: '^Deposit now$' }, { until: 'Crypto' }, { wait: 600 }, ...PICK_BTC, ...SEND_BTC, ...CREDITED],
       ],
     },
   },
