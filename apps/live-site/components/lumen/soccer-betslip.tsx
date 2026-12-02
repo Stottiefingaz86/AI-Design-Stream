@@ -231,7 +231,8 @@ function OddsTag({ odds, was }: { odds: string; was?: string }) {
   )
 }
 
-function RejectNote({ reason }: { reason?: string }) {
+/** Exported for the changelog's isolated previews. */
+export function RejectNote({ reason }: { reason?: string }) {
   if (!reason) return null
   return (
     <p className="mt-1.5 flex items-center gap-1 text-xs leading-4 text-destructive">
@@ -257,6 +258,7 @@ export function SoccerBetslip({
   inline = false,
   onMinimize,
   dismissTick,
+  sandbox,
 }: {
   picks: SoccerSlipPick[]
   onRemove: (id: string) => void
@@ -278,6 +280,11 @@ export function SoccerBetslip({
   onMinimize?: () => void
   /** V5 combo builder on phones — bumps whenever the sheet closes (scrim, drag, minimise). */
   dismissTick?: number
+  /**
+   * Changelog scenarios only — placing goes through this simulated request (placing, failed, offline)
+   * and never touches the balance or My Bets. The demo itself never passes it.
+   */
+  sandbox?: { place: () => Promise<void> }
 }) {
   const router = useRouter()
   const v5 = variant === 'v5'
@@ -292,15 +299,18 @@ export function SoccerBetslip({
     setSportsBetslipOpen,
     startNavigating,
     launchGame,
-    canPlaceSportsBets,
+    canPlaceSportsBets: shellCanPlace,
     joinJourney,
     openProfileGate,
-    loggedIn,
+    loggedIn: shellLoggedIn,
     openAuth,
     balance,
     spendBalance,
     setCashierOpen,
   } = useShell()
+  /* Sandbox (changelog scenarios) plays a signed-in player who can bet. */
+  const loggedIn = shellLoggedIn || !!sandbox
+  const canPlaceSportsBets = shellCanPlace || !!sandbox
   const [open, setOpen] = useState(false)
   const [portalReady, setPortalReady] = useState(false)
   const [straightStakes, setStraightStakes] = useState<Record<string, string>>({})
@@ -311,6 +321,9 @@ export function SoccerBetslip({
   const [drifts, setDrifts] = useState<Record<string, string>>({})
   /** Bet key → reason; rejected bets stay in the slip. */
   const [errors, setErrors] = useState<Record<string, string>>({})
+  /** Sandbox: request in flight, and why the last one failed. */
+  const [placing, setPlacing] = useState(false)
+  const [placeFail, setPlaceFail] = useState<string | null>(null)
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   /** V5 — per-leg single stakes live behind "Bet as singles". */
   const [singlesOpen, setSinglesOpen] = useState(false)
@@ -435,6 +448,7 @@ export function SoccerBetslip({
     })
     if (keepErrorsRef.current) keepErrorsRef.current = false
     else setErrors({})
+    setPlaceFail(null)
   }, [picks])
 
   const receiptRef = useRef(receipt)
@@ -592,9 +606,10 @@ export function SoccerBetslip({
   const placeWin = staked.reduce((sum, b) => sum + winForOdds(b.odds, b.stake), 0)
   const driftCount = Object.keys(drifts).length
 
-  const needsDeposit = loggedIn && placeStake > 0 && balance + 1e-9 < placeStake
+  const needsDeposit = !sandbox && loggedIn && placeStake > 0 && balance + 1e-9 < placeStake
 
   const onPlaceBet = () => {
+    if (placing) return
     if (!loggedIn) {
       openAuth('login')
       return
@@ -667,6 +682,27 @@ export function SoccerBetslip({
       return
     }
 
+    /* Changelog scenarios: the simulated request decides — placing, then the ticket or a failure note. */
+    if (sandbox) {
+      setPlaceFail(null)
+      setPlacing(true)
+      sandbox.place().then(
+        () => {
+          setPlacing(false)
+          finishPlace()
+        },
+        (err: unknown) => {
+          setPlacing(false)
+          setPlaceFail(
+            err instanceof Error && err.message === 'offline'
+              ? 'You’re offline, so your bet wasn’t placed. Reconnect and try again.'
+              : 'We couldn’t place your bet. Nothing was taken from your balance.',
+          )
+        },
+      )
+      return
+    }
+
     const spent = placed.reduce((sum, b) => sum + b.stake, 0)
     if (!spendBalance(spent)) {
       setCashierOpen(true)
@@ -674,37 +710,41 @@ export function SoccerBetslip({
     }
 
     addSportsBets(placed)
-    const rejectedKeys = new Set(rejected.map((r) => r.key))
-    const stillNeeded = new Set(
-      staked.filter((b) => rejectedKeys.has(b.key)).flatMap((b) => b.legs.map((l) => l.id)),
-    )
-    const placedLegIds = new Set(
-      staked.filter((b) => !rejectedKeys.has(b.key)).flatMap((b) => b.legs.map((l) => l.id)),
-    )
-    const reuse = picks.filter((p) => placedLegIds.has(p.id))
-    const remaining = picks.filter((p) => !placedLegIds.has(p.id) || stillNeeded.has(p.id))
+    finishPlace()
 
-    setStraightStakes((s) => {
-      const next = { ...s }
-      for (const b of staked)
-        if (b.type === 'straight' && !rejectedKeys.has(b.key)) next[b.key] = DEFAULT_STAKE
-      return next
-    })
-    setSgpStakes((s) => {
-      const next = { ...s }
-      for (const b of staked) if (b.type === 'sgp' && !rejectedKeys.has(b.key)) delete next[b.key]
-      return next
-    })
-    if (!rejectedKeys.has('parlay')) setParlayStake(DEFAULT_STAKE)
+    function finishPlace() {
+      const rejectedKeys = new Set(rejected.map((r) => r.key))
+      const stillNeeded = new Set(
+        staked.filter((b) => rejectedKeys.has(b.key)).flatMap((b) => b.legs.map((l) => l.id)),
+      )
+      const placedLegIds = new Set(
+        staked.filter((b) => !rejectedKeys.has(b.key)).flatMap((b) => b.legs.map((l) => l.id)),
+      )
+      const reuse = picks.filter((p) => placedLegIds.has(p.id))
+      const remaining = picks.filter((p) => !placedLegIds.has(p.id) || stillNeeded.has(p.id))
 
-    handedRef.current = false
-    setReceipt({ placed, rejected, reuse })
-    setErrors(Object.fromEntries(rejected.map((r) => [r.key, r.reason])))
-    if (remaining.length !== picks.length) {
-      keepErrorsRef.current = true
-      writeSlip(remaining)
+      setStraightStakes((s) => {
+        const next = { ...s }
+        for (const b of staked)
+          if (b.type === 'straight' && !rejectedKeys.has(b.key)) next[b.key] = DEFAULT_STAKE
+        return next
+      })
+      setSgpStakes((s) => {
+        const next = { ...s }
+        for (const b of staked) if (b.type === 'sgp' && !rejectedKeys.has(b.key)) delete next[b.key]
+        return next
+      })
+      if (!rejectedKeys.has('parlay')) setParlayStake(DEFAULT_STAKE)
+
+      handedRef.current = false
+      setReceipt({ placed, rejected, reuse })
+      setErrors(Object.fromEntries(rejected.map((r) => [r.key, r.reason])))
+      if (remaining.length !== picks.length) {
+        keepErrorsRef.current = true
+        writeSlip(remaining)
+      }
+      window.setTimeout(() => fireJoinWelcomeConfetti(), 80)
     }
-    window.setTimeout(() => fireJoinWelcomeConfetti(), 80)
   }
 
   const onReuseSelection = () => {
@@ -788,7 +828,11 @@ export function SoccerBetslip({
   const receiptWin = receipt?.placed.reduce((s, b) => s + b.toWin, 0) ?? 0
   const receiptTotal = receipt ? receipt.placed.length + receipt.rejected.length : 0
 
-  const placeLabel = !loggedIn
+  const placeLabel = placing
+    ? 'Placing…'
+    : placeFail
+      ? 'Try again'
+      : !loggedIn
     ? 'Login to bet'
     : needsDeposit
       ? 'Deposit to place bet'
@@ -1055,6 +1099,13 @@ export function SoccerBetslip({
         </div>
       ) : null}
 
+      {placeFail ? (
+        <div role="alert" className="mx-4 mt-2 flex shrink-0 items-center gap-2 rounded-lg bg-[color-mix(in_srgb,var(--destructive)_14%,transparent)] px-3 py-2 text-xs text-foreground">
+          <IconAlertTriangle className="size-4 shrink-0 text-destructive" stroke={1.75} />
+          <span className="min-w-0 flex-1">{placeFail}</span>
+        </div>
+      ) : null}
+
       {driftCount > 0 ? (
         <div className="mx-4 mt-2 flex shrink-0 items-center gap-2 rounded-lg bg-[color-mix(in_srgb,var(--warning)_14%,transparent)] px-3 py-2 text-xs text-foreground">
           <IconAlertTriangle className="size-4 shrink-0 text-warning" stroke={1.75} />
@@ -1067,17 +1118,21 @@ export function SoccerBetslip({
       <div className="px-4 pb-3 pt-2.5">
         <Button
           type="button"
-          disabled={loggedIn && placeStake <= 0}
+          disabled={placing || (loggedIn && placeStake <= 0)}
+          aria-busy={placing || undefined}
           onClick={onPlaceBet}
           className={cn(
             'flex h-12 w-full flex-col items-center justify-center gap-0 rounded-xl px-4',
-            'border border-border disabled:opacity-45',
+            'border border-border disabled:opacity-45 [&[aria-busy=true]]:!opacity-100',
             needsDeposit
               ? 'bg-primary text-primary-foreground hover:bg-primary/90'
               : ['bg-success text-success-foreground', 'hover:bg-[color-mix(in_srgb,var(--success)_88%,transparent)]'],
           )}
         >
-          <span className="text-base font-bold leading-5 tracking-tight">
+          <span className="flex items-center gap-2 text-base font-bold leading-5 tracking-tight">
+            {placing ? (
+              <span className="size-4 animate-spin rounded-full border-2 border-[color-mix(in_srgb,var(--success-foreground)_35%,transparent)] border-t-success-foreground" aria-hidden />
+            ) : null}
             {inline && placeLabel.startsWith('Place ') ? `Place combo ${money(placeStake)}` : placeLabel}
           </span>
           {loggedIn ? (
@@ -1944,7 +1999,8 @@ function SlipHeading({ children }: { children: ReactNode }) {
 
 /** Combo legs on a quiet rail — node per leg, line between. */
 /** V5 — stake field (label left, amount right), quick stakes, chance + payout rows. */
-function V5StakeBox({
+/** Exported for the changelog's isolated previews. */
+export function V5StakeBox({
   value,
   onChange,
   toWin,
@@ -2073,7 +2129,8 @@ function comboNote(bet: SportsBet): string {
 }
 
 /** V5 receipt — a ticket: bet + legs (same timeline as the slip), perforation, stake / to win, ticket no. */
-function TicketReceipt({ bet }: { bet: SportsBet }) {
+/** Exported for the changelog's isolated previews. */
+export function TicketReceipt({ bet }: { bet: SportsBet }) {
   const single = bet.legs.length === 1 ? bet.legs[0]! : null
   const sgp = bet.type === 'sgp'
   const placed = new Date(bet.placedAt)

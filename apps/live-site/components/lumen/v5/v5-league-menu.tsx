@@ -20,6 +20,7 @@ export function LeagueMenu({
   popular = 4,
   short = (n: string) => n,
   className,
+  pendingResetKey,
 }: {
   leagues: MenuLeague[]
   active: string
@@ -27,6 +28,8 @@ export function LeagueMenu({
   popular?: number
   short?: (name: string) => string
   className?: string
+  /** Bump to clear the tapped chip's spinner when its load failed (changelog scenarios). */
+  pendingResetKey?: number
 }) {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
@@ -45,7 +48,7 @@ export function LeagueMenu({
   const panelStyle = { ...pos, maxHeight: Math.max(220, Math.min(480, room)) }
   /* Tap feedback: the tapped chip lights up (with a spinner) straight away while its page loads. */
   const [pendingId, setPendingId] = useState<string | null>(null)
-  useEffect(() => setPendingId(null), [active])
+  useEffect(() => setPendingId(null), [active, pendingResetKey])
   useEffect(() => {
     if (!pendingId) return
     const t = window.setTimeout(() => setPendingId(null), 8000)

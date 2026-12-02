@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -11,7 +12,9 @@ import {
   IconChevronRight,
   IconHome,
   IconMessageCircle2,
+  IconListDetails,
   IconQuestionMark,
+  IconRoute,
   IconSend,
   IconX,
 } from '@tabler/icons-react'
@@ -95,6 +98,112 @@ function SiteVersionList({ currentId }: { currentId: SiteVersionId }) {
   )
 }
 
+/** The changelog or the journey maps, launched over the page — closing returns to where you were. */
+function DesignLibraryOverlay({ href, title, onClose }: { href: string; title: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  return (
+    <div data-design-agent-app="" role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[400] flex flex-col bg-background">
+      <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3 md:px-4">
+        <span className="text-sm font-bold text-foreground">{title}</span>
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          className="ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
+        >
+          New tab
+          <IconChevronRight className="size-3.5" strokeWidth={2.5} />
+        </a>
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={onClose}
+          className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent"
+        >
+          <IconX className="size-4" strokeWidth={2.5} />
+        </button>
+      </div>
+      <iframe src={href} title={title} className="min-h-0 w-full flex-1 border-0" />
+    </div>
+  )
+}
+
+/** Team links — the demo library: changelog (DS ids, components, scenarios) and journey maps. */
+export function IntercomDesignLinks({
+  onNavigate,
+  onOpen,
+}: {
+  onNavigate?: () => void
+  /** Launch over the page instead of navigating away. */
+  onOpen?: (href: string, title: string) => void
+}) {
+  /* Suggestions waiting for Chris on journey feedback — the row says so and opens the inbox. */
+  const [toReview, setToReview] = useState(0)
+  useEffect(() => {
+    let alive = true
+    fetch('/api/journey-feedback', { cache: 'no-store' })
+      .then((r) => r.json() as Promise<{ items?: { status?: string }[] }>)
+      .then((d) => {
+        if (alive) setToReview((d.items ?? []).filter((n) => n.status === 'suggested').length)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+  const rows = [
+    { href: '/changelog', title: 'Changelog', sub: 'Every change: delta, components, scenarios', Icon: IconListDetails, badge: 0 },
+    toReview
+      ? {
+          href: '/journeys/inbox',
+          title: 'Journey maps',
+          sub: `${toReview} feedback suggestion${toReview === 1 ? '' : 's'} to review`,
+          Icon: IconRoute,
+          badge: toReview,
+        }
+      : { href: '/journeys', title: 'Journey maps', sub: 'First 7 days, deposits, rewards, churn…', Icon: IconRoute, badge: 0 },
+  ]
+  return (
+    <div className="flex flex-col gap-1.5">
+      {rows.map(({ href, title, sub, Icon, badge }) => (
+        <Link
+          key={href}
+          href={href}
+          onClick={(e) => {
+            if (onOpen) {
+              e.preventDefault()
+              onOpen(href, title)
+              return
+            }
+            onNavigate?.()
+          }}
+          className="flex w-full items-center gap-2.5 rounded-xl border border-zinc-200 px-3 py-2.5 text-left transition-colors hover:bg-zinc-50"
+        >
+          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-white">
+            <Icon className="size-3.5" strokeWidth={2.25} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-[13px] font-semibold leading-tight text-zinc-900">{title}</span>
+            <span className="truncate text-xs leading-tight text-zinc-500">{sub}</span>
+          </span>
+          {badge ? (
+            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--warning)] px-1.5 text-[11px] font-bold tabular-nums text-white">
+              {badge}
+            </span>
+          ) : null}
+          <IconChevronRight className="size-4 shrink-0 text-zinc-400" strokeWidth={2.25} />
+        </Link>
+      ))}
+    </div>
+  )
+}
+
 /** Classic Intercom messenger mark — squircle + tip + smile (not a chat-bubble outline). */
 function IntercomMark({ className }: { className?: string }) {
   return (
@@ -146,6 +255,8 @@ export function IntercomFab() {
   const [mounted, setMounted] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const [inboxTab, setInboxTab] = useState<'home' | 'messages' | 'help'>('messages')
+  /* Changelog / journey maps launched over the page from the Home tab. */
+  const [library, setLibrary] = useState<{ href: string; title: string } | null>(null)
   const [vipMatchDraft, setVipMatchDraft] = useState('')
   const [vipMatchReplies, setVipMatchReplies] = useState<string[]>([])
   const [chatOpen, setChatOpen] = useState(false)
@@ -226,11 +337,18 @@ export function IntercomFab() {
 
   if (!mounted) return null
   if (hideForHandover) return null
-  if (authOpen || cashierOpen) return null
+  /* The launched library stays up even when the messenger itself is hidden. */
+  const libraryLayer = library
+    ? createPortal(<DesignLibraryOverlay href={library.href} title={library.title} onClose={() => setLibrary(null)} />, document.body)
+    : null
+  if (authOpen || cashierOpen) return libraryLayer
   /* Mobile: show when messenger is open (Laura / inbox) — covers the dock. */
-  if (isMobile && !intercomOpen) return null
+  if (isMobile && !intercomOpen) return libraryLayer
 
-  return createPortal(
+  return (
+    <>
+      {libraryLayer}
+      {createPortal(
     <div data-welcome-inbox-root="">
       <div
         className={cn(
@@ -604,6 +722,20 @@ export function IntercomFab() {
                       </h3>
                       <SiteVersionList currentId={siteVersion.id} />
                     </section>
+                    <section aria-labelledby="intercom-design-library" className="flex flex-col gap-2">
+                      <h3
+                        id="intercom-design-library"
+                        className="text-xs font-semibold uppercase tracking-wide text-zinc-400"
+                      >
+                        Design library
+                      </h3>
+                      <IntercomDesignLinks
+                        onOpen={(href, title) => {
+                          setIntercomOpen(false)
+                          setLibrary({ href, title })
+                        }}
+                      />
+                    </section>
                     <button
                       type="button"
                       onClick={() => {
@@ -716,5 +848,7 @@ export function IntercomFab() {
       </div>
     </div>,
     document.body,
+  )}
+    </>
   )
 }
