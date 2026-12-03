@@ -25,3 +25,5 @@
 ## Agent rule
 
 On every copy pass: re-read this note + `CONFIRMATION_STATES.md`. If Chris says “AI slop,” fix the string **and** add the rejected line here so the next agent does not invent it again.
+
+- Promo tour (rejected Nov 2026): *“First to hit the target multiplier wins the prize.”* as a long pitch; *“Daily Race lives here now — not in VIP Hub.”* (em-dash). Prefer: *Hit the multiplier first. Win the prize.* / *Daily Race moved here from VIP Hub.*

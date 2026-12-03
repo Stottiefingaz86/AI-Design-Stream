@@ -76,3 +76,8 @@ Rejected: generic, hard-coded questions ("Where should this live first?", "Is th
 - Dev questions come back through the studio; answer from the handover, escalate only real design decisions.
 - Research comes from the research Figma folder first (it is always being updated), then strategy, then Mobbin.
 - Recommend ideas that move the strategy: gap + evidence + mock + scope + business case.
+
+## Learned rules
+
+_Added by the design agent from feedback; the Owner keeps or undoes each one on the Studio Taste page._
+- **Do:** The agent learns from every piece of feedback into one brain that every agent and repo shares, until it designs like Chris. _(learned 2026-12-03 from journeys-and-changelog)_ <!-- rule:0c6b926f -->

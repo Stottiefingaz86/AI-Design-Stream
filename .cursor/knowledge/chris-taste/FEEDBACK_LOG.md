@@ -36,6 +36,9 @@ Format for new chronological entries (bottom of file):
 
 ## Settled Do / Don't by surface
 
+<!-- promoted-through: 2026-12-03 -->
+_Promoted weekly from the entries below (chris-feedback-learn skill). Newest wins when two rows disagree._
+
 ### Sub-nav (repeated heavily — do not re-litigate)
 
 | | |
@@ -126,6 +129,55 @@ Format for new chronological entries (bottom of file):
 |--|--|
 | **Do** | Center content on large desktops (`max-w` alignment). Mobile product tabs: don’t double-highlight Casino + Live Casino. Smooth lobby scroll (no snap hitch). |
 | **Don't** | Left-jammed ultra-wide layouts. Mobile casino sub-nav with desktop chrome leftovers. |
+
+### Polish (icons, hover, buttons, spacing)
+
+| | |
+|--|--|
+| **Do** | Icons are foreground or muted. Hover lights the surface up (`bg-accent`); light-mode hover is a whisper. Styled dropdowns; scroll areas fade at the edge that has more; desktop gets glass chevrons, phones swipe. Secondary actions (Demo Play, a frame's play button) are stroke only: transparent with a thin border. Facts as a spec sheet (hairline rule, small muted label, large value); yes/no features as stroked pills. Each page section gets clear space (about 64–80px on desktop) and a heading. |
+| **Don't** | Red icons, red glows or black glyphs (red is for CTAs, the live clock and picked chips only). Borders or strokes that change on hover. Native selects, visible scrollbars, hard-clipped carousels. Grey-filled secondary buttons. Grids of filled grey fact cards. Sections running into each other. |
+
+### Casino game page & search
+
+| | |
+|--|--|
+| **Do** | Lead with a V1 card (`rounded-[10px] border bg-card`, soft shadow): art, title, provider, facts as value-over-label cells, actions inside the card. Logged out: Play for Real (opens onboarding) + Demo Play (fun money); logged in: the game opens straight in the launcher. Real copy: how it plays, what sets it apart, How to play in three outlined, numbered blocks. Hero = the game's own cover blurred heavily with an even dim; white text and stroke buttons in both themes. Logged out, the page is a long SEO article beside a sticky Games for you rail. Search answers from one letter in pages of 24 with Load more, waits for a pause, cancels stale requests, caches recent queries. |
+| **Don't** | Gradient heroes. How to play as a loose list. An Exclusives shelf or Follow button on a game page (recommendations live in the rail). Search that loads the whole catalogue or fires on every keystroke. |
+
+### Sportsbook (V5 base, event view, betslip)
+
+| | |
+|--|--|
+| **Do** | Start every new sportsbook feature from V5 (Combos), which sits on V1's parts (breadcrumbs, league tiles, mode pills, V1 card, Typography, odds chips); if it doesn't look like V1, it's wrong. Kalshi-style main column plus a sticky right rail from the top; interleave combos with other widgets. Event view: stream, match tracker and stats in the right rail; every live game gets a tracker. Keep the existing betslip logic (SGP and combo at the bottom); new entry points go inside existing UI (Selections bar). Follow-up offers dock where the slip was, after it closes. Every sport in the nav gets a lobby, league pages, events and deep markets. The live feel is bets streaming up the event's chance chart. |
+| **Don't** | A second slip or new floating buttons. A modal over the open betslip. Live-bet feed lists. One idea taking a whole section. |
+
+### Promotions (V2 heroes, races, raffles, tours)
+
+| | |
+|--|--|
+| **Do** | Gate behind `useSiteVersion() === 'v2'`. `PromoPageHero` (latest): solid `bg-primary` banner, `rounded-[14px]`, Figtree 900 white title, white Register-style CTA, `bg-black/20` cells; type + CTA + countdown only. Races = h1 + Daily/Weekly tabs → V1-style status card → leaderboard. Standard cards; atmosphere at most a faint corner wash and a near-invisible sheen. Product tours once per browser: centred welcome, then one-line spotlights, equal progress dots. |
+| **Don't** | Busy heroes. Elongated progress dashes. Em-dashes in player copy. |
+
+### Intercom & site versions
+
+| | |
+|--|--|
+| **Do** | The version list lives in Intercom Home only; the player opens it. Intercom Home carries the Design library links (Changelog, Journey maps). |
+| **Don't** | A site-version pop that opens itself on arrival. |
+
+### Journeys
+
+| | |
+|--|--|
+| **Do** | The real site, driven live, in a phone pool that keeps up with scrolling (players prepared in the background, the next step swaps in at once). Setup a journey isn't about happens out of view. "Then" is the last node of the timeline. Every step shows comms: what reaches the player today and suggested email / SMS / push / on-site with timing and copy. Show every beat of "every bet matters" (rakeback, VIP progress). Launch a game: lobby → tile → game page → Demo Play. The 0–7 day window first. A change to a flow updates its journey in the same change. Feedback is knowledge: research, suggest, build only what Chris accepts, and show him what's waiting. |
+| **Don't** | Sketches of screens. Loaders anyone waits on. Sign-up or deposit in a journey that isn't about them. "Then" as a separate section. Journeys inside the changelog. Building from feedback before Chris accepts. |
+
+### Changelog
+
+| | |
+|--|--|
+| **Do** | Every change: an id (the BRD's id once BRDs flow, otherwise DS-####), the delta, the changed components isolated in key states, and a Scenarios tab (API OK/slow/fails/offline, add/remove, replay, phone width, self-checking runs). Versions on top (V1 = live site in elements, V5 = ideas), then sections, grouping, filters, board. The demo runs inside the entry. Every view has a URL and a Copy link. Commits start with the id. |
+| **Don't** | Words-only deltas. Demos in a new tab. Journeys in the changelog. |
 
 ---
 
@@ -1124,3 +1176,114 @@ Format for new chronological entries (bottom of file):
 - **Surface:** game info · demo-site-game-info-page
 - **Signal:** “REMOVE THIS”
 - **Don’t:** Don't put an Exclusives shelf (or a Follow button) on a game page; recommendations live in the rail. <!-- rule:46c64ea9 -->
+
+## 2026-12-02 · Change tracking (changelog)
+Context: ideas landed on the demo with no tracking, so we built our own (not Jira): `/changelog` with DS ids, isolated components in key states, scenarios, versions (V1 = the live site in 108 elements, V5 = ideas) and shareable URLs. DS-0025…DS-0028.
+
+### 2026-12-03 — Every change gets a changelog entry with an id, the delta, the changed
+- **Sentiment:** positive
+- **Surface:** changelog · journeys-and-changelog
+- **Signal:** “everything we change now must go into change log, with delta, compont breakdows and scenarios”
+- **Do:** Every change gets a changelog entry with an id, the delta, the changed components isolated in their key states, and scenarios that run. Words alone are not a delta. <!-- rule:a60503e7 -->
+
+### 2026-12-03 — Organise the changelog to scale: versions on top (V1 = the live site b
+- **Sentiment:** positive
+- **Surface:** changelog · journeys-and-changelog
+- **Signal:** “change log needs breaking up into version … why is the components not on the same page”
+- **Do:** Organise the changelog to scale: versions on top (V1 = the live site broken into elements, V5 = future ideas), then sections, grouping, filters and a board. The demo runs inside the entry, never in a new tab. <!-- rule:741f3fab -->
+
+### 2026-12-03 — Don't put journeys inside the changelog. Journeys are their own platfo
+- **Sentiment:** negative
+- **Surface:** changelog · journeys-and-changelog
+- **Signal:** “journey should not be part of change log should be its own platform”
+- **Don’t:** Don't put journeys inside the changelog. Journeys are their own platform. <!-- rule:38afd861 -->
+
+### 2026-12-03 — Every view has its own URL (version, section, item, journey, step) and
+- **Sentiment:** positive
+- **Surface:** changelog · journeys-and-changelog
+- **Signal:** “how can i share to people, please url slugs … also do this when selecting versions”
+- **Do:** Every view has its own URL (version, section, item, journey, step) and a Copy link, so anything can be shared. <!-- rule:5a35384b -->
+
+### 2026-12-03 — Once BRDs flow, a change takes the BRD's id as its changelog id; DS id
+- **Sentiment:** positive
+- **Surface:** changelog · journeys-and-changelog
+- **Signal:** “the ids should match the BRD that will come so will be easier to track”
+- **Do:** Once BRDs flow, a change takes the BRD's id as its changelog id; DS ids only for changes without a BRD. <!-- rule:b7ab897b -->
+
+### 2026-12-03 — Each changed component gets a Scenarios tab: controls for API OK/slow/
+- **Sentiment:** positive
+- **Surface:** changelog · journeys-and-changelog
+- **Signal:** “toggles that trigger animations, errors or failed api … loading state … scenarios need testing”
+- **Do:** Each changed component gets a Scenarios tab: controls for API OK/slow/fails/offline, add/remove items, replay and phone width, plus scripted runs that check themselves (Passed/Failed). <!-- rule:b6c06965 -->
+
+## 2026-12-02 · Journey maps: fluid phone, first 7 days, feedback loop
+Context: `/journeys` is its own platform. Real site in a live phone pool that prepares a $50 player in the background, the 0–7 day map, comms per step (`lib/journeys/comms.ts`) and a feedback inbox (accepted items only get built).
+
+### 2026-12-03 — Journeys run on the real site, driven live, never a sketch of a screen
+- **Sentiment:** positive
+- **Surface:** journeys · journeys-and-changelog
+- **Signal:** “this is not our join form why does it look like this”
+- **Do:** Journeys run on the real site, driven live, never a sketch of a screen. <!-- rule:89272515 -->
+
+### 2026-12-03 — The live phone keeps up with scrolling: players are prepared in the ba
+- **Sentiment:** positive
+- **Surface:** journeys · journeys-and-changelog
+- **Signal:** “the phone is not keeping up … can we maybe preload the journey platform”
+- **Do:** The live phone keeps up with scrolling: players are prepared in the background and the next step swaps in at once. Nobody waits on a loader. <!-- rule:21b87e52 -->
+
+### 2026-12-03 — Don't show steps a journey isn't about (sign-up, deposit). Prepare the
+- **Sentiment:** negative
+- **Surface:** journeys · journeys-and-changelog
+- **Signal:** “why am i seeing deposit on this flow, coins going to vip”
+- **Don’t:** Don't show steps a journey isn't about (sign-up, deposit). Prepare them out of view. <!-- rule:c0ed5a94 -->
+
+### 2026-12-03 — Next steps ('Then') are the last node of the step timeline, not a sepa
+- **Sentiment:** positive
+- **Surface:** journeys · journeys-and-changelog
+- **Signal:** “make the then part, they seem so seperate and away”
+- **Do:** Next steps ('Then') are the last node of the step timeline, not a separate section below. <!-- rule:4613091b -->
+
+### 2026-12-03 — Every journey step shows comms: what reaches the player today and sugg
+- **Sentiment:** positive
+- **Surface:** journeys · journeys-and-changelog
+- **Signal:** “add suggestion on marketing, ie welcome emails, sms, on site alert, start baking this into the journeys”
+- **Do:** Every journey step shows comms: what reaches the player today and suggested email, SMS, push and on-site messages with timing and copy. <!-- rule:41d198d4 -->
+
+### 2026-12-03 — Feedback on a journey is knowledge: the agent researches it and sugges
+- **Sentiment:** positive
+- **Surface:** journeys · journeys-and-changelog
+- **Signal:** “we dont action it we can research it first maybe suggestions … how will i know when i get feedback?”
+- **Do:** Feedback on a journey is knowledge: the agent researches it and suggests; nothing is built until Chris accepts, and he sees when something is waiting. <!-- rule:343b3dab -->
+
+### 2026-12-03 — Journeys show every beat of 'every bet matters': after a game, rakebac
+- **Sentiment:** positive
+- **Surface:** journeys · journeys-and-changelog
+- **Signal:** “every bet matters, after a bet rackback happend, vip progress goes”
+- **Do:** Journeys show every beat of 'every bet matters': after a game, rakeback lands and VIP progress goes up. <!-- rule:62c6da5f -->
+
+### 2026-12-03 — Launch a casino game starts on the casino lobby, then a tile, the game
+- **Sentiment:** positive
+- **Surface:** journeys · journeys-and-changelog
+- **Signal:** “first screen should show casino lobby, clcik tile goes to game page then demo play”
+- **Do:** Launch a casino game starts on the casino lobby, then a tile, the game page, then Demo Play. <!-- rule:3a915355 -->
+
+### 2026-12-03 — Cover the 0–7 day window first: first visit, FTD, second deposit with 
+- **Sentiment:** positive
+- **Surface:** journeys · journeys-and-changelog
+- **Signal:** “the 0-7 days is our core focus … refer a friend and all the rewards vip level up”
+- **Do:** Cover the 0–7 day window first: first visit, FTD, second deposit with free spins, churn, refer a friend, VIP level up. <!-- rule:79026e76 -->
+
+### 2026-12-03 — A change to a flow updates its journey map in the same change.
+- **Sentiment:** positive
+- **Surface:** journeys · journeys-and-changelog
+- **Signal:** “journey map the site, onboarding, rewards, balance low … give me links to change log and journey maps”
+- **Do:** A change to a flow updates its journey map in the same change. <!-- rule:a0642b95 -->
+
+## 2026-12-03 · One brain that learns
+Context: Chris made the learning loop the top priority. `design-studio/knowledge` is the brain; `scripts/learn.mjs` records, `scripts/sync-brain.mjs` keeps every copy in step.
+
+### 2026-12-03 — The agent learns from every piece of feedback into one brain that ever
+- **Sentiment:** positive
+- **Surface:** pipeline · journeys-and-changelog
+- **Signal:** “it must learn everytime, to the point the agent is designing like me and underdstanding domain knowlege”
+- **Do:** The agent learns from every piece of feedback into one brain that every agent and repo shares, until it designs like Chris. <!-- rule:0c6b926f -->
