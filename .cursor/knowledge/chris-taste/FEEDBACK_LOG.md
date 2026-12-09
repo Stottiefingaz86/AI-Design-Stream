@@ -1311,3 +1311,27 @@ Context: Chris made the learning loop the top priority. `design-studio/knowledge
 - **Surface:** changelog · demo-site-user-stories
 - **Signal:** “create a page just like changelog, but lets call it user stories … filter from sports, casino, my account every page, but there should be list of user stories for each section”
 - **Do:** User stories get their own page in the demo library, built like the changelog: a list of stories for every section of the site (sports, casino, my account … every page), filterable by section, each with its own URL. <!-- rule:8afb7bd6 -->
+
+### 2026-12-09 — User stories show V1 (the live site) by default; later versions sit be
+- **Sentiment:** positive
+- **Surface:** changelog · demo-site-user-stories
+- **Signal:** “i dont want v5 user stores just v1 or a tab to switch, but just show v1”
+- **Do:** User stories show V1 (the live site) by default; later versions sit behind a version switch, never mixed into the V1 list. <!-- rule:0566a722 -->
+
+### 2026-12-09 — Don't leave some sections of a catalogue deep and others thin: every s
+- **Sentiment:** negative
+- **Surface:** changelog · demo-site-user-stories
+- **Signal:** “looks weird sports and casino have lots and rest hardly any”
+- **Don’t:** Don't leave some sections of a catalogue deep and others thin: every section gets the same depth (one story per behaviour, with its states). <!-- rule:9266d841 -->
+
+### 2026-12-09 — Don't skim user stories: work through every surface (sidebar open/coll
+- **Sentiment:** negative
+- **Surface:** changelog · demo-site-user-stories
+- **Signal:** “naviagtion is missing open and collpase and its beahviour, draws and hubs also missing, so much is missing you have just skimmed the surface”
+- **Don’t:** Don't skim user stories: work through every surface (sidebar open/collapse and its states, drawers/sheets, hubs, sub-navs, empty/loading/error states, phone vs desktop) from the code before calling a section covered. <!-- rule:4a92e3f2 -->
+
+### 2026-12-09 — Write user stories at action level: one story per thing a player does 
+- **Sentiment:** positive
+- **Surface:** changelog · demo-site-user-stories
+- **Signal:** “refer a friend alone can have 10-15, ie copy link, send via email, friend accepts and depsoits make me gain rewrds, i can claim, you really did the bare minium”
+- **Do:** Write user stories at action level: one story per thing a player does or gets (e.g. Refer a Friend: copy link, share by email/social, friend joins with my code, friend deposits, I earn, I see it, I claim) — a feature like RAF is 10-15 stories, including the real-product steps the demo doesn't do yet <!-- rule:41674813 -->
