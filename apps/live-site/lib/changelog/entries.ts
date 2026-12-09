@@ -688,10 +688,10 @@ export const CHANGES: ChangeEntry[] = [
     version: 'all',
     area: 'Tooling',
     status: 'review',
-    summary: 'A User stories page built like the changelog: every section of the site (homepage, join, cashier, casino, sports, rewards, promotions, poker, my account, messages, navigation) with its list of stories, filterable by section and status, each with its own URL. Sports is written per behaviour (63 stories).',
+    summary: 'A User stories page built like the changelog: every section of the site (homepage, join, cashier, casino, sports, rewards, promotions, poker, my account, messages, navigation) with its list of stories, filterable by section and status, each with its own URL. Sports (63) and Casino (57) are written per behaviour.',
     why: 'Chris: “create a page just like changelog, but lets call it user stories … filter from sports, casino, my account every page, but there should be list of user stories for each section”. Also linked in the chat’s Design library.',
     delta: [
-      { before: 'No user stories anywhere; journeys and changes only.', after: '/user-stories: 123 stories (US-0001…) across 11 sections, written from what the demo does (code and journey maps). Sports has 63, one per behaviour: home, sport and league pages, the event page (pre-match, markets, live), the betslip (building, placing, receipt), My Bets, plus V3 Markets and V5 Combos ideas.' },
+      { before: 'No user stories anywhere; journeys and changes only.', after: '/user-stories: 169 stories (US-0001…) across 11 sections, written from what the demo does (code and journey maps). Sports (63) and Casino (57) are one story per behaviour: lobby, categories, tiles, live casino, game page, launcher, jackpots, trends, search; sports home, sport pages, event page, betslip, My Bets; plus V3 and V5 ideas.' },
       { before: '—', after: 'Each story: As a … I want … so that …; acceptance criteria; status Live today, Gap (with what happens today) or Idea (V2–V5); the live demo; related journeys and changes.' },
       { before: 'The Design library in chat had Changelog and Journey maps.', after: 'It adds User stories.' },
     ],
