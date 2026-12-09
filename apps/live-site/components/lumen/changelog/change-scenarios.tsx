@@ -18,6 +18,10 @@ import { SearchNoResults } from '@/components/lumen/casino-search-overlay'
 import { CasinoGameTile } from '@/components/lumen/casino-game-tile'
 import { CasinoMiniPlayer, MAX_MINI, closeMiniPlayer, openMiniPlayer } from '@/components/lumen/v5/casino-mini-player'
 import { ORIGINALS_GAMES } from '@/lib/lumen/casino-lobby-catalog'
+import { StoryListView, filterStories } from '@/components/lumen/user-stories/user-stories-app'
+import { SECTIONS, STORIES, type StorySection } from '@/lib/user-stories/stories'
+import { journeyById } from '@/lib/journeys/journeys'
+import { changeById } from '@/lib/changelog/entries'
 import { Input } from '@/components/ui/input'
 import { POPULAR_SEARCHES, searchGames, suggestFor } from '@/lib/lumen/casino-search'
 import { ComboBoostMeter, comboBoostFor, qualifyingLegs } from '@/components/lumen/v5/v5-combo-boost'
@@ -349,7 +353,7 @@ function Bench({
   const passed = done.filter((r) => r.ok).length
 
   return (
-    <div className="bg-background">
+    <div data-bench className="bg-background">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-b border-border px-4 py-3">
         {controls}
         <div className="ml-auto flex items-center gap-2">
@@ -1300,6 +1304,14 @@ function ReceiptBench() {
 }
 
 /** Scenario sets, with their counts for the tab label (keep counts in step with the lists above). */
+/** The whole bench (its controls and the canvas) — t.root() is only the canvas. */
+const benchOf = (t: Runner) => (t.root().closest('[data-bench]') ?? t.root()) as HTMLElement
+const pressControl = (t: Runner, label: string) => {
+  const b = [...benchOf(t).querySelectorAll('button')].find((x) => (x.textContent ?? '').trim() === label)
+  t.expect(!!b, `No “${label}” control`)
+  b?.click()
+}
+
 // ─── DS-0029 · Search: no results ──────────────────────────────
 
 function SearchBench() {
@@ -1313,7 +1325,7 @@ function SearchBench() {
       .then((p) => log.push(`Search → “${term}” · ${p.total} ${p.total === 1 ? 'game' : 'games'}`, p.total ? 'success' : 'error'))
       .catch(() => log.push(`Search → “${term}” failed`, 'error'))
   }
-  const input = (t: Runner) => t.root().querySelector<HTMLInputElement>('input[aria-label="Search games"]')
+  const input = (t: Runner) => benchOf(t).querySelector<HTMLInputElement>('input[aria-label="Search games"]')
   const scenarios: Scenario[] = [
     {
       id: 'typo',
@@ -1507,6 +1519,119 @@ function MiniBench() {
   )
 }
 
+// ─── DS-0031 · User stories ────────────────────────────────────
+
+function StoriesBench() {
+  const log = useBenchLog()
+  const [section, setSection] = useState<'all' | StorySection>('all')
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState<string | undefined>()
+  const list = filterStories(STORIES, { section, q })
+  const reset = () => {
+    setSection('all')
+    setQ('')
+    setOpen(undefined)
+  }
+  const rows = (t: Runner) => [...t.root().querySelectorAll<HTMLElement>('[data-name="story-row"]')]
+  const input = (t: Runner) => benchOf(t).querySelector<HTMLInputElement>('input[aria-label="Search stories"]')
+  const scenarios: Scenario[] = [
+    {
+      id: 'sections',
+      title: 'Every section has stories',
+      expect: 'Each of the sections lists at least one story.',
+      spec: true,
+      run: async (t) => {
+        for (const s of SECTIONS) {
+          const n = STORIES.filter((x) => x.section === s.id).length
+          t.log(`${s.label}: ${n}`, n ? 'success' : 'error')
+          t.expect(n > 0, `${s.label} has no stories`)
+        }
+      },
+    },
+    {
+      id: 'filter',
+      title: 'Filter to Sports',
+      expect: 'Only Sports stories are listed, all of them.',
+      run: async (t) => {
+        pressControl(t, 'Sports')
+        await t.wait(300)
+        const r = rows(t)
+        const want = STORIES.filter((x) => x.section === 'sports').length
+        t.expect(r.length === want, `${r.length} rows, expected ${want}`)
+        t.expect(r.every((x) => x.dataset.section === 'sports'), 'A story from another section is listed')
+      },
+    },
+    {
+      id: 'search',
+      title: 'Search “deposit”',
+      expect: 'Stories that mention deposits, from any section, and nothing else.',
+      run: async (t) => {
+        pressControl(t, 'All')
+        await t.wait(200)
+        t.type(input(t), 'deposit')
+        await t.wait(300)
+        const ids = rows(t).map((x) => x.dataset.storyId)
+        const want = filterStories(STORIES, { q: 'deposit' }).map((x) => x.id)
+        t.expect(ids.length > 0, 'Nothing found for “deposit”')
+        t.expect(ids.join() === want.join(), 'The list doesn’t match the search')
+      },
+    },
+    {
+      id: 'links',
+      title: 'Ids and links hold',
+      expect: 'Ids are unique US-####; every journey step and DS change a story points to exists.',
+      spec: true,
+      run: async (t) => {
+        const ids = STORIES.map((s) => s.id)
+        t.expect(new Set(ids).size === ids.length, 'Two stories share an id')
+        t.expect(ids.every((id) => /^US-\d{4}$/.test(id)), 'An id isn’t US-####')
+        for (const s of STORIES) {
+          for (const j of s.journeys ?? []) {
+            const journey = journeyById(j.id)
+            t.expect(!!journey, `${s.id}: no journey “${j.id}”`)
+            if (journey && j.step) t.expect(j.step <= journey.steps.length, `${s.id}: ${j.id} has no step ${j.step}`)
+          }
+          for (const c of s.changes ?? []) t.expect(!!changeById(c), `${s.id}: no change ${c}`)
+        }
+        t.log(`${STORIES.length} stories checked`, 'success')
+      },
+    },
+  ]
+  const opts: { id: 'all' | StorySection; label: string }[] = [
+    { id: 'all', label: 'All' },
+    { id: 'casino', label: 'Casino' },
+    { id: 'sports', label: 'Sports' },
+    { id: 'account', label: 'My account' },
+  ]
+  return (
+    <Bench
+      log={log}
+      reset={reset}
+      scenarios={scenarios}
+      controls={
+        <>
+          <Seg label="Section" value={section} options={opts} onChange={(v) => setSection(v)} />
+          <Ctl label="Search">
+            <Input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search stories" className="h-8 w-40 border-border bg-background shadow-none" />
+          </Ctl>
+        </>
+      }
+    >
+      <div className="max-h-[520px] overflow-y-auto">
+        <StoryListView
+          stories={list}
+          bySection={section === 'all'}
+          openId={open}
+          onOpen={(id) => {
+            setOpen(id)
+            log.push(`Open ${id}`)
+          }}
+        />
+      </div>
+    </Bench>
+  )
+}
+
 export const SCENARIOS = {
   meter: { count: 5, render: () => <MeterBench /> },
   stake: { count: 5, render: () => <StakeBench /> },
@@ -1517,4 +1642,5 @@ export const SCENARIOS = {
   receipt: { count: 3, render: () => <ReceiptBench /> },
   search: { count: 4, render: () => <SearchBench /> },
   mini: { count: 4, render: () => <MiniBench /> },
+  stories: { count: 4, render: () => <StoriesBench /> },
 } as const

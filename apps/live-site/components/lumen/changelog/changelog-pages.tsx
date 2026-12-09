@@ -135,7 +135,7 @@ function StatusChip({ status, className }: { status: ChangeStatus; className?: s
   )
 }
 
-function Tag({ children, className }: { children: ReactNode; className?: string }) {
+export function Tag({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span className={cn('inline-flex h-6 items-center gap-1 rounded-full bg-secondary px-2 text-[11px] font-semibold text-muted-foreground', className)}>
       {children}
@@ -144,7 +144,7 @@ function Tag({ children, className }: { children: ReactNode; className?: string 
 }
 
 /** Copies the page's own URL (it carries the version, section and item), or a given path. */
-function CopyLink({ path }: { path?: string }) {
+export function CopyLink({ path }: { path?: string }) {
   const [done, setDone] = useState(false)
   return (
     <button
@@ -167,7 +167,7 @@ function CopyLink({ path }: { path?: string }) {
 }
 
 /** Dropdown with checkable options — rendered inline (no portal), fixed under its button. */
-function Menu({
+export function Menu({
   label,
   value,
   options,
@@ -237,11 +237,11 @@ function Menu({
   )
 }
 
-function SideLabel({ children }: { children: ReactNode }) {
+export function SideLabel({ children }: { children: ReactNode }) {
   return <p className="px-3 pb-1.5 pt-5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{children}</p>
 }
 
-function SideItem({
+export function SideItem({
   active,
   onClick,
   icon,
@@ -981,7 +981,7 @@ function Board({
 
 // ─── Detail: shared bits ───────────────────────────────────────
 
-function DetailHeader({ onBack, crumbs, actions }: { onBack?: () => void; crumbs: ReactNode; actions: ReactNode }) {
+export function DetailHeader({ onBack, crumbs, actions }: { onBack?: () => void; crumbs: ReactNode; actions: ReactNode }) {
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/90 px-3 backdrop-blur md:px-6">
       {onBack ? (
@@ -1000,7 +1000,7 @@ function DetailHeader({ onBack, crumbs, actions }: { onBack?: () => void; crumbs
   )
 }
 
-function Block({ id, title, aside, children }: { id: string; title: string; aside?: ReactNode; children: ReactNode }) {
+export function Block({ id, title, aside, children }: { id: string; title: string; aside?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-28 pt-10">
       <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -1012,7 +1012,7 @@ function Block({ id, title, aside, children }: { id: string; title: string; asid
   )
 }
 
-function JumpNav({ items }: { items: { id: string; label: string }[] }) {
+export function JumpNav({ items }: { items: { id: string; label: string }[] }) {
   return (
     <nav aria-label="On this page" className="scrollbar-hide sticky top-14 z-10 -mx-4 mt-6 flex gap-1 overflow-x-auto border-b border-border bg-background/90 px-4 py-2 backdrop-blur md:-mx-8 md:px-8">
       {items.map((i) => (
@@ -1024,7 +1024,7 @@ function JumpNav({ items }: { items: { id: string; label: string }[] }) {
   )
 }
 
-function Stat({ label, value }: { label: string; value: ReactNode }) {
+export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="min-w-0 px-4 py-3">
       <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{label}</p>

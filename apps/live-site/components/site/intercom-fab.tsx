@@ -14,6 +14,7 @@ import {
   IconMessageCircle2,
   IconListDetails,
   IconQuestionMark,
+  IconBook2,
   IconRoute,
   IconSend,
   IconX,
@@ -192,6 +193,7 @@ export function IntercomDesignLinks({
           badge: toReview,
         }
       : { href: '/journeys', title: 'Journey maps', sub: 'First 7 days, deposits, rewards, churn…', Icon: IconRoute, badge: 0 },
+    { href: '/user-stories', title: 'User stories', sub: 'What players need, section by section', Icon: IconBook2, badge: 0 },
   ]
   return (
     <div className="flex flex-col gap-1.5">

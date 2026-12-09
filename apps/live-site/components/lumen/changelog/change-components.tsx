@@ -22,6 +22,8 @@ import { CasinoGameTile } from '@/components/lumen/casino-game-tile'
 import { CasinoMiniPlayer, closeMiniPlayer, openMiniPlayer } from '@/components/lumen/v5/casino-mini-player'
 import { Button } from '@/components/ui/button'
 import { ORIGINALS_GAMES } from '@/lib/lumen/casino-lobby-catalog'
+import { StoryDetailPreview, StoryListView, filterStories } from '@/components/lumen/user-stories/user-stories-app'
+import { STORIES } from '@/lib/user-stories/stories'
 import { ComponentBlock } from './component-block'
 import { SCENARIOS } from './change-scenarios'
 import { sampleBet, sampleLegs } from './change-samples'
@@ -167,6 +169,29 @@ function MiniPlayerDemo() {
 // ─── Registry ──────────────────────────────────────────────────
 
 export const CHANGE_COMPONENTS: Record<string, ComponentPreview[]> = {
+  'DS-0031': [
+    {
+      name: 'StoryListView',
+      kind: 'New',
+      file: 'components/lumen/user-stories/user-stories-app.tsx',
+      note: 'The list of stories: grouped by section (all) or by page (one section); a status dot, the id, the title, the story in one line, page and journey tags.',
+      scenarios: SCENARIOS.stories,
+      variants: [
+        { label: 'Casino, by page', render: () => <StoryListView stories={filterStories(STORIES, { section: 'casino' })} bySection={false} onOpen={() => {}} />, width: 420 },
+        { label: 'Search “deposit”, by section', render: () => <StoryListView stories={filterStories(STORIES, { q: 'deposit' })} bySection onOpen={() => {}} />, width: 420 },
+      ],
+    },
+    {
+      name: 'StoryDetail',
+      kind: 'New',
+      file: 'components/lumen/user-stories/user-stories-app.tsx',
+      note: 'One story: the sentence (As a … I want … so that …), Today for gaps, acceptance criteria, the live demo and related journeys and changes.',
+      variants: [
+        { label: 'Live today', render: () => <StoryDetailPreview id="US-0025" /> },
+        { label: 'Gap', render: () => <StoryDetailPreview id="US-0016" /> },
+      ],
+    },
+  ],
   'DS-0030': [
     {
       name: 'CasinoGameTile',

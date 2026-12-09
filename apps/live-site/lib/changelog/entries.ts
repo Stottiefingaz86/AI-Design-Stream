@@ -681,6 +681,33 @@ export const CHANGES: ChangeEntry[] = [
     links: [{ label: 'Casino in V5 (hover a tile)', href: '/casino?v=5' }],
     files: ['components/lumen/casino-game-tile.tsx', 'components/lumen/v5/casino-mini-player.tsx', 'components/site/shell-frame.tsx', 'components/lumen/v5/combo-sports-page.tsx', 'components/lumen/v5/combo-event-page.tsx'],
   },
+  {
+    id: 'DS-0031',
+    title: 'User stories, section by section',
+    date: '2026-12-09',
+    version: 'all',
+    area: 'Tooling',
+    status: 'review',
+    summary: 'A User stories page built like the changelog: every section of the site (homepage, join, cashier, casino, sports, rewards, promotions, poker, my account, messages, navigation) with its list of stories, filterable by section and status, each with its own URL.',
+    why: 'Chris: “create a page just like changelog, but lets call it user stories … filter from sports, casino, my account every page, but there should be list of user stories for each section”. Also linked in the chat’s Design library.',
+    delta: [
+      { before: 'No user stories anywhere; journeys and changes only.', after: '/user-stories: 66 stories (US-0001…) across 11 sections, written from what the demo does (code and journey maps).' },
+      { before: '—', after: 'Each story: As a … I want … so that …; acceptance criteria; status Live today, Gap (with what happens today) or Idea (V2–V5); the live demo; related journeys and changes.' },
+      { before: 'The Design library in chat had Changelog and Journey maps.', after: 'It adds User stories.' },
+    ],
+    userCases: [
+      'As product, I want the stories for one section in one list, so that I can plan the work for it.',
+      'As Chris, I want to share a link to one story, so that the team talks about the same thing.',
+    ],
+    states: [
+      'URLs: /user-stories/all, /user-stories/casino, /user-stories/casino/US-0025; a short /user-stories/US-0025 is rewritten to the full one.',
+      'Search covers id, title, the story, the page and the criteria; / to search, j k to move, Esc back.',
+      'Gaps come from the journey maps’ watch-outs; nothing is invented. When BRDs flow, a story carries the BRD id.',
+    ],
+    links: [{ label: 'User stories', href: '/user-stories' }],
+    files: ['lib/user-stories/stories.ts', 'components/lumen/user-stories/user-stories-app.tsx', 'app/user-stories/…', 'components/site/intercom-fab.tsx', 'components/lumen/changelog/changelog-pages.tsx'],
+    related: ['DS-0026', 'DS-0027', 'DS-0028'],
+  },
 ]
 
 export function changeById(id: string): ChangeEntry | undefined {
