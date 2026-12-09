@@ -1305,3 +1305,9 @@ Context: Chris made the learning loop the top priority. `design-studio/knowledge
 - **Surface:** site versions · demo-site-v5-casino-multi-launch
 - **Signal:** “should be no play button”
 - **Don’t:** Don't show the centre play button on a V5 tile that has the pull-out. Hover shows only the pull-out (bottom right); a click on the tile still plays. <!-- rule:8674fbcb -->
+
+### 2026-12-09 — User stories get their own page in the demo library, built like the ch
+- **Sentiment:** positive
+- **Surface:** changelog · demo-site-user-stories
+- **Signal:** “create a page just like changelog, but lets call it user stories … filter from sports, casino, my account every page, but there should be list of user stories for each section”
+- **Do:** User stories get their own page in the demo library, built like the changelog: a list of stories for every section of the site (sports, casino, my account … every page), filterable by section, each with its own URL. <!-- rule:8afb7bd6 -->
