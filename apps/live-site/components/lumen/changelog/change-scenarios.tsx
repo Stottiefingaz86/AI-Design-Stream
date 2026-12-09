@@ -18,7 +18,8 @@ import { SearchNoResults } from '@/components/lumen/casino-search-overlay'
 import { CasinoGameTile } from '@/components/lumen/casino-game-tile'
 import { CasinoMiniPlayer, MAX_MINI, closeMiniPlayer, openMiniPlayer } from '@/components/lumen/v5/casino-mini-player'
 import { ORIGINALS_GAMES } from '@/lib/lumen/casino-lobby-catalog'
-import { StoryListView, filterStories } from '@/components/lumen/user-stories/user-stories-app'
+import { StoryListView, filterStories, type StoryVersion } from '@/components/lumen/user-stories/user-stories-app'
+import { SITE_VERSIONS } from '@/lib/lumen/site-versions-list'
 import { SECTIONS, STORIES, type StorySection } from '@/lib/user-stories/stories'
 import { journeyById } from '@/lib/journeys/journeys'
 import { changeById } from '@/lib/changelog/entries'
@@ -1523,11 +1524,13 @@ function MiniBench() {
 
 function StoriesBench() {
   const log = useBenchLog()
+  const [version, setVersion] = useState<StoryVersion>('v1')
   const [section, setSection] = useState<'all' | StorySection>('all')
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<string | undefined>()
-  const list = filterStories(STORIES, { section, q })
+  const list = filterStories(STORIES, { version, section, q })
   const reset = () => {
+    setVersion('v1')
     setSection('all')
     setQ('')
     setOpen(undefined)
@@ -1549,6 +1552,23 @@ function StoriesBench() {
       },
     },
     {
+      id: 'version',
+      title: 'V1 first, later versions behind a tab',
+      expect: 'The list opens on V1 stories only; V5 shows only V5 stories; back to V1 restores it.',
+      run: async (t) => {
+        const v1 = rows(t)
+        t.expect(v1.length === filterStories(STORIES, { version: 'v1' }).length, `${v1.length} V1 rows`)
+        t.expect(v1.every((x) => x.dataset.version === 'v1'), 'A later-version story is in the V1 list')
+        pressControl(t, 'V5')
+        await t.wait(300)
+        const v5 = rows(t)
+        t.expect(v5.length > 0 && v5.every((x) => x.dataset.version === 'v5'), 'V5 tab shows other versions')
+        t.log(`V1 ${v1.length} · V5 ${v5.length}`, 'success')
+        pressControl(t, 'V1')
+        await t.wait(300)
+      },
+    },
+    {
       id: 'filter',
       title: 'Filter to Sports',
       expect: 'Only Sports stories are listed, all of them.',
@@ -1556,7 +1576,7 @@ function StoriesBench() {
         pressControl(t, 'Sports')
         await t.wait(300)
         const r = rows(t)
-        const want = STORIES.filter((x) => x.section === 'sports').length
+        const want = filterStories(STORIES, { version: 'v1', section: 'sports' }).length
         t.expect(r.length === want, `${r.length} rows, expected ${want}`)
         t.expect(r.every((x) => x.dataset.section === 'sports'), 'A story from another section is listed')
       },
@@ -1571,7 +1591,7 @@ function StoriesBench() {
         t.type(input(t), 'deposit')
         await t.wait(300)
         const ids = rows(t).map((x) => x.dataset.storyId)
-        const want = filterStories(STORIES, { q: 'deposit' }).map((x) => x.id)
+        const want = filterStories(STORIES, { version: 'v1', q: 'deposit' }).map((x) => x.id)
         t.expect(ids.length > 0, 'Nothing found for “deposit”')
         t.expect(ids.join() === want.join(), 'The list doesn’t match the search')
       },
@@ -1610,6 +1630,12 @@ function StoriesBench() {
       scenarios={scenarios}
       controls={
         <>
+          <Seg
+            label="Version"
+            value={version}
+            options={SITE_VERSIONS.map((v) => ({ id: v.id as StoryVersion, label: v.label }))}
+            onChange={(v) => setVersion(v)}
+          />
           <Seg label="Section" value={section} options={opts} onChange={(v) => setSection(v)} />
           <Ctl label="Search">
             <Input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search stories" className="h-8 w-40 border-border bg-background shadow-none" />
@@ -1642,5 +1668,5 @@ export const SCENARIOS = {
   receipt: { count: 3, render: () => <ReceiptBench /> },
   search: { count: 4, render: () => <SearchBench /> },
   mini: { count: 4, render: () => <MiniBench /> },
-  stories: { count: 4, render: () => <StoriesBench /> },
+  stories: { count: 5, render: () => <StoriesBench /> },
 } as const
