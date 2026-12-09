@@ -29,7 +29,7 @@ export const SECTIONS: { id: StorySection; label: string; blurb: string; href: s
   { id: 'join', label: 'Join & log in', blurb: 'Sign up, verify, social sign-up, log in', href: '/?v=1' },
   { id: 'cashier', label: 'Cashier', blurb: 'Deposits, the welcome offer, reloads, low balance', href: '/?v=1' },
   { id: 'casino', label: 'Casino', blurb: 'Lobby, game pages, demo play, the launcher, search', href: '/casino?v=1' },
-  { id: 'sports', label: 'Sports', blurb: 'Sports home, events, the betslip, My Bets', href: '/sports?v=1' },
+  { id: 'sports', label: 'Sports', blurb: 'Home, sport and league pages, events, the betslip, My Bets, V3 Markets, V5 Combos', href: '/sports?v=1' },
   { id: 'rewards', label: 'Rewards & VIP', blurb: 'VIP progress, VIP Hub, rakeback, level up, Daily Spin', href: '/casino?v=1' },
   { id: 'promotions', label: 'Promotions', blurb: 'Promotions, Daily Race, My Bonus, Refer-A-Friend', href: '/promotions?v=1' },
   { id: 'poker', label: 'Poker', blurb: 'Getting started and features', href: '/poker?v=1' },
@@ -365,27 +365,237 @@ export const STORIES: UserStory[] = [
   },
 
   // ─── Sports ──────────────────────────────────────────────────
+  // Written from the sports code (sports-home-page, soccer-sport-page, nfl-sport-page, sports-event-view,
+  // soccer-betslip, my-bets-page, lib/lumen/sports-*.ts, soccer-*.ts) — V1 unless marked.
+
+  // Sports home
   {
     id: 'US-0031', section: 'sports', page: 'Sports home', status: 'live', version: 'v1', href: '/sports?v=1',
     title: 'See what’s on now',
-    as: 'sports bettor', want: 'to see live and upcoming games with their odds', soThat: 'I can bet on what’s happening',
+    as: 'sports bettor', want: 'to see live games with their score and odds as soon as I land', soThat: 'I can bet on what’s happening',
     criteria: [
-      'Sport tabs: Soccer, Football, Basketball, Tennis, Baseball, Hockey, MMA.',
-      'Popular: live and upcoming games with the score, the clock and each outcome’s chance (e.g. home, draw, away).',
+      'Popular live games, filtered by All, Soccer or Football.',
+      'Each card shows the league, the clock (e.g. 45+2’, Q3 8:42), the score and each outcome’s chance (home, draw, away).',
+      'On desktop the rows scroll with arrows; on phones they swipe.',
     ],
   },
   {
-    id: 'US-0032', section: 'sports', page: 'Event page', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    id: 'US-0067', section: 'sports', page: 'Sports home', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Jump straight to a sport',
+    as: 'sports bettor', want: 'every sport one tap away', soThat: 'I get to my sport fast',
+    criteria: ['A sports rail: My Bets, Soccer, Football, Basketball, Tennis, Baseball, Hockey, MMA.', 'My Bets shows how many bets are open (e.g. “My Bets 4”).'],
+  },
+  {
+    id: 'US-0068', section: 'sports', page: 'Sports home', status: 'gap', version: 'v1', href: '/sports/basketball?v=1',
+    title: 'Every sport has its own page',
+    as: 'basketball, tennis, baseball, hockey or MMA bettor', want: 'a page for my sport', soThat: 'I can find its games and leagues',
+    today: 'Only Soccer and Football have their own pages on V1; Basketball, Tennis, Baseball, Hockey and MMA fall back to Sports Home (V5 fills them).',
+    criteria: ['Every sport in the rail opens its own lobby with its leagues, games and markets.'],
+  },
+  {
+    id: 'US-0069', section: 'sports', page: 'Sports home', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Grab a boosted price',
+    as: 'sports bettor', want: 'to see today’s boosted odds', soThat: 'I get better value',
+    criteria: [
+      'An Odds Boosts row: each boost shows the new price with the old one as “Was”.',
+      'Tapping a boost adds that pick to the betslip.',
+      'With none on: “No Odds Boosts right now.”',
+    ],
+  },
+  {
+    id: 'US-0070', section: 'sports', page: 'Sports home', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Add a mega parlay in one tap',
+    as: 'sports bettor after a big payout', want: 'ready-made parlays across several games', soThat: 'I can back a big ticket without building it',
+    criteria: [
+      'Mega Parlays: 4+ legs from different games with big odds.',
+      'Add puts every leg on the slip, where they form a parlay.',
+      'With none on: “No Mega Parlays right now.”',
+    ],
+  },
+  {
+    id: 'US-0071', section: 'sports', page: 'Sports home', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Add a same game parlay pack',
+    as: 'sports bettor', want: 'popular same-game combinations ready to add', soThat: 'I don’t build them leg by leg',
+    criteria: [
+      'Same Game Parlay packs per game, priced the way the betslip prices a same game parlay.',
+      'Add puts every leg of the pack on the slip.',
+      'With none on: “No Same Game Parlays right now.”',
+    ],
+  },
+  {
+    id: 'US-0072', section: 'sports', page: 'Sports home', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Bet the big boards from home',
+    as: 'sports bettor', want: 'the top league’s games on the home page', soThat: 'I can bet without going deeper',
+    criteria: ['Sports Home carries a Premier League board and an NFL board with their game lines.', 'Prices add to the slip; a game opens its event page.'],
+  },
+  {
+    id: 'US-0073', section: 'sports', page: 'Sports home', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'See the page shape while it loads',
+    as: 'sports bettor on a slow connection', want: 'the layout to appear straight away', soThat: 'I know it’s loading, not broken',
+    criteria: ['Sports Home, sport pages, event pages and My Bets each show a skeleton of their layout while loading.'],
+  },
+
+  // Sport and league pages
+  {
+    id: 'US-0074', section: 'sports', page: 'Sport page', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Switch how I browse a sport',
+    as: 'sports bettor', want: 'to switch between games, same game parlays, boosts, megas and outrights', soThat: 'I see the kind of bet I want',
+    criteria: [
+      'Soccer and Football: Games, SGP, Odds Boosts, Mega Parlays, Outrights, All Leagues.',
+      'League pages: Games, SGP, Odds Boosts, Mega and All Leagues.',
+    ],
+  },
+  {
+    id: 'US-0075', section: 'sports', page: 'Sport page', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Get to my league fast',
+    as: 'soccer bettor', want: 'shortcuts to the big leagues', soThat: 'I skip the scrolling',
+    criteria: [
+      'Quick links: All Soccer, Premier League, La Liga, Serie A, Bundesliga, Ligue 1 (plus Live Roulette and Blackjack into the casino).',
+      'Filter by country and by league.',
+      'A league with nothing on: “No games for this league right now.”',
+    ],
+  },
+  {
+    id: 'US-0076', section: 'sports', page: 'Sport page', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Bet from the list without opening the game',
+    as: 'sports bettor', want: 'to pick a price straight from the list', soThat: 'I build a slip quickly',
+    criteria: [
+      'Each game row: teams, the score when live, and the prices (3-way for soccer; spread, total and moneyline for football).',
+      'Tapping a price adds it to the slip; tapping the teams opens the event.',
+      'Markets in a row scroll with arrows on desktop; See All opens the full list.',
+    ],
+  },
+  {
+    id: 'US-0077', section: 'sports', page: 'Sport page', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Pick an alternate line from the list',
+    as: 'sports bettor', want: 'a different spread or total than the main line', soThat: 'I can take the risk I want',
+    criteria: [
+      'The main line sits on the card with an alternate-line picker beside it.',
+      'Tapping an alternate puts that line on the card and the side I tapped on the slip.',
+      'Lines are half or whole points only (no quarter lines), in American odds (never between −100 and +100).',
+    ],
+  },
+  {
+    id: 'US-0078', section: 'sports', page: 'Sport page', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Bet on who wins the league',
+    as: 'sports bettor', want: 'season-long bets', soThat: 'I can back a winner early',
+    criteria: ['Outrights list every selection with its price, with a search across all selections.', 'Outrights go on the slip as straight bets only, never in a parlay or same game parlay.'],
+  },
+
+  // Event page — pre-match and navigation
+  {
+    id: 'US-0079', section: 'sports', page: 'Event page · pre-match', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Size up a game before kick-off',
+    as: 'sports bettor', want: 'form and context before I bet', soThat: 'I make an informed pick',
+    criteria: ['Pre-match: who’s favoured (win probability), each team’s last five (W, D, L), head to head, and match info with the kick-off.'],
+  },
+  {
+    id: 'US-0080', section: 'sports', page: 'Event page · pre-match', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Back takes me where I was',
+    as: 'sports bettor', want: 'Back to return to the list I came from', soThat: 'I don’t lose my place',
+    criteria: ['Back on an event returns to the last sports list I was on (Sports Home, Soccer, Football or My Bets), not always the sport lobby.'],
+  },
+
+  // Event page — markets
+  {
+    id: 'US-0081', section: 'sports', page: 'Event page · markets', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Find a market by type',
+    as: 'soccer bettor', want: 'markets grouped by type', soThat: 'I find the bet I’m after',
+    criteria: ['Tabs: Popular, Goals, Halves, Corners, Cards, Players.', 'The first markets open on arrival; the rest are collapsed so the list scans.'],
+  },
+  {
+    id: 'US-0082', section: 'sports', page: 'Event page · markets', status: 'live', version: 'v1', href: '/sports/football?v=1',
+    title: 'Bet the game lines',
+    as: 'football bettor', want: 'spread, total and moneyline side by side', soThat: 'I compare the main bets at a glance',
+    criteria: ['US game lines: one row per team, one column each for Spread, Total and Moneyline.'],
+  },
+  {
+    id: 'US-0083', section: 'sports', page: 'Event page · markets', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Every outcome as a button',
+    as: 'sports bettor', want: 'each outcome as one clear price', soThat: 'one tap adds it',
+    criteria: ['2-way, 3-way, Yes/No and exact-count markets show one button per outcome.', 'Correct score, half-time/full-time and winning margin show outcomes in team columns.'],
+  },
+  {
+    id: 'US-0084', section: 'sports', page: 'Event page · markets', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Take an alternate line on the event',
+    as: 'sports bettor', want: 'every line of a market', soThat: 'I can pick the exact one',
+    criteria: [
+      'Line markets: the main pair on the card, alternates in the picker beside it.',
+      'Some markets show every line at once in a two-column grid, with no picker.',
+      'A suspended line shows a lock and can’t be picked.',
+    ],
+  },
+  {
+    id: 'US-0085', section: 'sports', page: 'Event page · markets', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Bet on a correct score quickly',
+    as: 'sports bettor', want: 'to set a score without scanning a big grid', soThat: 'I can back the result I expect',
+    criteria: ['A − score + stepper per team with the live price; the full correct-score grid is one tap away.'],
+  },
+  {
+    id: 'US-0086', section: 'sports', page: 'Event page · markets', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Bet on players',
+    as: 'sports bettor', want: 'player bets', soThat: 'I can back the players I follow',
+    criteria: [
+      'Scorer markets: a player × outcome table (first, anytime, 2+).',
+      'Player over/unders: each player row has its own alternate-line picker; five rows, then Show more (and Show fewer).',
+    ],
+  },
+  {
+    id: 'US-0087', section: 'sports', page: 'Event page · markets', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'One pick per market',
+    as: 'sports bettor', want: 'a new pick in the same market to replace the old one', soThat: 'my slip never holds contradictory bets',
+    criteria: ['One selection per market per event: a newer pick in that market replaces the leg in place (e.g. Spread −1 → −2) with a toast “Replaced … with …”.'],
+  },
+
+  // Event page — live
+  {
+    id: 'US-0032', section: 'sports', page: 'Event page · live', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
     title: 'Follow a match and its markets',
     as: 'sports bettor', want: 'one page with the match and all its markets', soThat: 'I can watch and bet in one place',
     criteria: [
       'Markets on the left; on desktop a sticky rail with the live stream or match tracker and stats.',
-      'On phones the media sits above the market tabs.',
+      'On phones the media sits above the market tabs (only one video plays).',
       'Spread and total markets open an alternate-line picker.',
     ],
   },
   {
-    id: 'US-0033', section: 'sports', page: 'Betslip', status: 'live', version: 'v1', href: '/sports?v=1',
+    id: 'US-0088', section: 'sports', page: 'Event page · live', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Live prices that move',
+    as: 'live bettor', want: 'prices that follow the game', soThat: 'I bet on the real state of play',
+    criteria: ['In play, a few prices on the event change every few seconds (legs shared with the board stay put).'],
+  },
+  {
+    id: 'US-0089', section: 'sports', page: 'Event page · live', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Know when a market is locked',
+    as: 'live bettor', want: 'to see when I can’t bet on a market', soThat: 'I don’t try to bet on a frozen price',
+    criteria: ['Volatile in-play markets lock for about 4 seconds in every 14; locked lines show a lock (“Line suspended”) and can’t be added.'],
+  },
+  {
+    id: 'US-0090', section: 'sports', page: 'Event page · live', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'Watch the game',
+    as: 'live bettor', want: 'to watch the match while I bet', soThat: 'I can react to what I see',
+    criteria: ['A Live Stream tab with mute/unmute and full screen (“Watch fullscreen”).'],
+  },
+  {
+    id: 'US-0091', section: 'sports', page: 'Event page · live', status: 'live', version: 'v1', href: '/sports/football?v=1',
+    title: 'Follow play without a stream',
+    as: 'live bettor', want: 'a tracker of what’s happening', soThat: 'I can follow without video',
+    criteria: ['Soccer: a Match Tracker on a pitch.', 'Football: a Game Tracker on the field showing the ball spot and which team has the ball.'],
+  },
+  {
+    id: 'US-0092', section: 'sports', page: 'Event page · live', status: 'live', version: 'v1', href: '/sports/soccer?v=1',
+    title: 'See the stats and what happened',
+    as: 'live bettor', want: 'live stats and the key moments', soThat: 'I understand the game so far',
+    criteria: [
+      'Stats while live (game stats for football).',
+      'Soccer timeline: goals, yellow and red cards and subs, each with the minute and the player.',
+      'Football scoring: touchdowns, field goals and safeties.',
+    ],
+  },
+
+  // Betslip — building
+  {
+    id: 'US-0033', section: 'sports', page: 'Betslip · building', status: 'live', version: 'v1', href: '/sports?v=1',
     title: 'Build a bet in one slip',
     as: 'sports bettor', want: 'my picks to go into one slip', soThat: 'I can place a straight, a parlay or a same-game parlay without extra steps',
     criteria: [
@@ -394,6 +604,118 @@ export const STORIES: UserStory[] = [
       'Open bets show a neutral Pending label.',
     ],
   },
+  {
+    id: 'US-0093', section: 'sports', page: 'Betslip · building', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Choose singles, a combo or a same game combo',
+    as: 'sports bettor', want: 'to choose how my picks are bet', soThat: 'I take the risk I want',
+    criteria: [
+      'Bet type: Singles (“N separate bets”), Combo (“N legs · odds”) and Same game combo (“N games”), shown when they apply.',
+      'Every pick can be a straight; 2+ legs on one game form a same game parlay; 2+ games form a parlay.',
+    ],
+  },
+  {
+    id: 'US-0094', section: 'sports', page: 'Betslip · building', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Fair odds on a same game parlay',
+    as: 'sports bettor', want: 'same-game legs priced honestly', soThat: 'the odds reflect that the legs are linked',
+    criteria: ['Same game parlay odds pay part of the straight product (correlated legs); the same pricing is used for SGP packs.', 'A parlay that includes same game parlays says so (“Includes N SGPs”).'],
+  },
+  {
+    id: 'US-0095', section: 'sports', page: 'Betslip · building', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Stake each bet and see what it pays',
+    as: 'sports bettor', want: 'a stake per bet and the payout', soThat: 'I know what I could win',
+    criteria: ['A stake field per pick, per same game parlay and for the parlay.', 'To win under each, with “If it wins” or “If all N legs win”.', 'The button reads “Place $total”.'],
+  },
+  {
+    id: 'US-0096', section: 'sports', page: 'Betslip · building', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Tidy my slip',
+    as: 'sports bettor', want: 'to remove one pick or all of them', soThat: 'my slip has only what I want',
+    criteria: ['Each pick has a remove button; Remove all clears the slip.', 'The slip keeps my picks when I move around the site and when I reload.'],
+  },
+  {
+    id: 'US-0097', section: 'sports', page: 'Betslip · building', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Keep the slip out of the way',
+    as: 'sports bettor', want: 'to minimise the slip while I keep browsing', soThat: 'it doesn’t cover the page',
+    criteria: [
+      'Minimize betslip; on desktop a Selection bar appears only after I minimise (never on my first bet).',
+      'On phones the slip is a drawer I can drag down to close; Escape closes it on desktop.',
+    ],
+  },
+
+  // Betslip — placing
+  {
+    id: 'US-0098', section: 'sports', page: 'Betslip · placing', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Get asked to log in, not blocked',
+    as: 'visitor with a slip', want: 'to be taken to log in when I try to bet', soThat: 'I can place it straight after',
+    criteria: ['Logged out, the button reads “Login to bet” and opens the login form.'],
+  },
+  {
+    id: 'US-0099', section: 'sports', page: 'Betslip · placing', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Top up when my stake is over my balance',
+    as: 'sports bettor', want: 'a way to fund the bet', soThat: 'I don’t lose my slip',
+    criteria: ['Stake over the balance: the button reads “Deposit to place bet” and opens the wallet; the slip stays as it is.'],
+  },
+  {
+    id: 'US-0100', section: 'sports', page: 'Betslip · placing', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Complete my profile for my first sports bet',
+    as: 'new sports bettor', want: 'to know what’s needed before my first bet', soThat: 'I can finish it in one go',
+    criteria: [
+      '“Name required to bet”: first name, last name and date of birth (“Enter First Name, Last Name”, “Add your date of birth”).',
+      'Or “Sports needs Level 2”: phone, full name and date of birth unlock sportsbook bets, then Confirm Level 2.',
+    ],
+  },
+  {
+    id: 'US-0101', section: 'sports', page: 'Betslip · placing', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Know my limits',
+    as: 'sports bettor', want: 'clear minimum and maximum stakes', soThat: 'I don’t get a surprise rejection',
+    criteria: [
+      'Minimum risk is $1.00; maximum $5,000 on a straight and $1,000 on a parlay or same game parlay.',
+      'A bet outside the limits stays in the slip with the reason (“Minimum risk is $1.00.”, “Max risk on this bet is $1,000.00.”); the rest place.',
+    ],
+  },
+  {
+    id: 'US-0102', section: 'sports', page: 'Betslip · placing', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Accept a price that moved',
+    as: 'live bettor', want: 'to see when a live price changed before I bet', soThat: 'I never bet at a price I didn’t agree to',
+    criteria: ['If a live leg re-prices before placing: “Odds changed on N selection(s).” and the button becomes “Accept odds & place”.'],
+  },
+  {
+    id: 'US-0103', section: 'sports', page: 'Betslip · placing', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Know when a bet didn’t go through',
+    as: 'sports bettor', want: 'a clear message if my bet fails', soThat: 'I know my money is safe and what to do',
+    criteria: [
+      'Offline: “You’re offline, so your bet wasn’t placed. Reconnect and try again.”',
+      'Any other failure: “We couldn’t place your bet. Nothing was taken from your balance.” with Try again.',
+      '(Simulated in the changelog scenarios; the demo itself always places.)',
+    ],
+  },
+
+  // Betslip — receipt
+  {
+    id: 'US-0104', section: 'sports', page: 'Betslip · receipt', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'See my bet confirmed',
+    as: 'sports bettor', want: 'a clear receipt', soThat: 'I know my bet is on',
+    criteria: ['“Bet placed” or “Bets placed”, each ticket with its legs, stake and to win, and a link to My Bets.'],
+  },
+  {
+    id: 'US-0105', section: 'sports', page: 'Betslip · receipt', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Bet the same picks again',
+    as: 'sports bettor', want: 'to reuse my selection', soThat: 'I can re-bet without rebuilding it',
+    criteria: ['Reuse selection puts the same picks back in the slip; if some bets were rejected, Back to slip returns to them.'],
+  },
+  {
+    id: 'US-0106', section: 'sports', page: 'Betslip · receipt', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Share my bet',
+    as: 'sports bettor', want: 'to share the bet I just placed', soThat: 'my friends can see it',
+    criteria: ['Share opens the phone’s share sheet with “I just backed … — $stake to win $amount.” and a link.'],
+  },
+  {
+    id: 'US-0107', section: 'sports', page: 'Betslip · receipt', status: 'live', version: 'v1', href: '/sports?v=1',
+    title: 'Something to play while I wait',
+    as: 'sports bettor', want: 'a quick game while my bet runs', soThat: 'I stay entertained',
+    criteria: ['After placing, a row of casino Originals with Play, scrolled with Previous and Next.'],
+  },
+
+  // My Bets
   {
     id: 'US-0034', section: 'sports', page: 'My Bets', status: 'live', version: 'v1', href: '/sports/my-bets?v=1',
     title: 'Track my bets',
@@ -405,6 +727,26 @@ export const STORIES: UserStory[] = [
     ],
   },
   {
+    id: 'US-0108', section: 'sports', page: 'My Bets', status: 'live', version: 'v1', href: '/sports/my-bets?v=1',
+    title: 'Understand how each bet ended',
+    as: 'sports bettor', want: 'a clear status on every bet', soThat: 'I know what I won, lost or got back',
+    criteria: ['Pending, Won (with the amount), Lost, Push, Void and Cancelled.', 'Push and void show the amount refunded; a win shows the payout.'],
+  },
+  {
+    id: 'US-0109', section: 'sports', page: 'My Bets', status: 'live', version: 'v1', href: '/sports/my-bets?v=1',
+    title: 'Jump from a bet to its game',
+    as: 'sports bettor', want: 'to open the game a leg is on', soThat: 'I can watch it or check it',
+    criteria: ['Live legs show Watch live; others View event.', 'A leg whose event can’t be opened says “No longer available”.'],
+  },
+  {
+    id: 'US-0110', section: 'sports', page: 'My Bets', status: 'live', version: 'v1', href: '/sports/my-bets?v=1',
+    title: 'Sensible empty and logged-out states',
+    as: 'sports bettor', want: 'to be told why the list is empty', soThat: 'I know what to do',
+    criteria: ['Logged out: “Login to see your bets”.', 'Nothing open: “No open bets right now.”', 'Filters too narrow: “No bets match the selected filters.”'],
+  },
+
+  // After a bet
+  {
     id: 'US-0035', section: 'sports', page: 'After a bet', status: 'gap', version: 'v1', href: '/sports?v=1',
     title: 'Sports bets count towards VIP',
     as: 'sports bettor', want: 'my bets to earn rakeback and VIP progress', soThat: 'every bet matters, not just casino ones',
@@ -412,19 +754,105 @@ export const STORIES: UserStory[] = [
     criteria: ['A settled sports bet adds rakeback and VIP progress, with the same coins-into-the-crown moment as casino.'],
     journeys: [{ id: 'play-session' }],
   },
+
+  // V3 · Markets
+  {
+    id: 'US-0111', section: 'sports', page: 'Markets · V3', status: 'idea', version: 'v3', href: '/sports?v=3',
+    title: 'Browse games as prediction markets',
+    as: 'bettor who thinks in chances', want: 'each outcome as a chance and a price', soThat: 'betting reads like trading',
+    criteria: [
+      'A Markets shelf with topic filters (Football, Soccer, Entertainment, Politics).',
+      'A featured “Who wins?” card and a side list; chance is the no-margin probability, price is what a $1 share costs (in ¢).',
+      'Traditional sports stay; markets are added, never a replacement.',
+    ],
+  },
+  {
+    id: 'US-0112', section: 'sports', page: 'Markets · V3', status: 'idea', version: 'v3', href: '/sports?v=3',
+    title: 'See a game’s chances move',
+    as: 'bettor', want: 'a chance chart and yes/no questions on the event', soThat: 'I see how the market has moved',
+    criteria: ['The event page adds a chance chart and Yes/No questions above the traditional markets.'],
+  },
+  {
+    id: 'US-0113', section: 'sports', page: 'Markets · V3', status: 'idea', version: 'v3', href: '/sports?v=3',
+    title: 'Buy yes or no',
+    as: 'bettor', want: 'to buy Yes or No shares', soThat: 'I back an outcome like a trade',
+    criteria: ['A trade ticket (side sheet on desktop, bottom sheet on phones); a buy becomes a normal sports bet at the matching American price.'],
+  },
+  {
+    id: 'US-0114', section: 'sports', page: 'Markets · V3', status: 'idea', version: 'v3', href: '/sports/my-bets?v=3',
+    title: 'See my bets as a portfolio',
+    as: 'bettor', want: 'my account value over time', soThat: 'I see how I’m doing overall',
+    criteria: ['My Bets becomes Portfolio: account value over time above the usual bet list.'],
+  },
+
+  // V5 · Combos
   {
     id: 'US-0036', section: 'sports', page: 'Combos · V5', status: 'idea', version: 'v5', href: '/sports?v=5',
     title: 'Build and place a combo',
     as: 'sports bettor', want: 'to build a combo from ready-made picks', soThat: 'I get a bigger payout with less effort',
     criteria: [
-      'The combo slip lights up at 2+ legs.',
+      'The combo slip lights up at 2+ legs; until then it says “Pick 1 more market to make a combo” or “Add a pick from another game to make a combo”.',
       'Under the minimum: “Minimum risk is $1.00.”; a stake over the balance: “Deposit to place bet” opens the wallet.',
     ],
     journeys: [{ id: 'combo' }],
     changes: ['DS-0001', 'DS-0002'],
   },
   {
-    id: 'US-0037', section: 'sports', page: 'Sports rail · V5', status: 'idea', version: 'v5', href: '/sports?v=5',
+    id: 'US-0115', section: 'sports', page: 'Combos · V5', status: 'idea', version: 'v5', href: '/sports/soccer?v=5',
+    title: 'Every market type one tap away',
+    as: 'sports bettor', want: 'every kind of market on a sport page', soThat: 'I go straight to the bets I like',
+    criteria: [
+      'Sport pages: title and sort, league tabs, and a market bar: Games, Live, Spreads, Totals, Game props, Player props, Win totals, Futures, Combos, Odds Boosts.',
+      'League navigation scales to hundreds of leagues: All and the popular few as tabs, the rest in a menu.',
+    ],
+  },
+  {
+    id: 'US-0116', section: 'sports', page: 'Combos · V5', status: 'idea', version: 'v5', href: '/sports?v=5',
+    title: 'Build my own combo with a live payout',
+    as: 'sports bettor', want: 'a builder that shows what my combo pays as I add legs', soThat: 'I know when to stop adding',
+    criteria: [
+      'A full-screen builder from the Selections bar or a Build-your-own card.',
+      'A meter: how many legs, what $10 pays now and what one more leg would pay; on phones a payout bar opens the slip.',
+    ],
+  },
+  {
+    id: 'US-0117', section: 'sports', page: 'Combos · V5', status: 'idea', version: 'v5', href: '/sports?v=5',
+    title: 'Earn a combo boost',
+    as: 'sports bettor', want: 'a reward for bigger combos', soThat: 'adding legs feels worth it',
+    criteria: ['Legs priced at −200 or longer earn a multiplier on winnings: ×1.05, ×1.15, ×1.25, ×1.5, shown on a 12-step meter.'],
+  },
+  {
+    id: 'US-0118', section: 'sports', page: 'Combos · V5', status: 'idea', version: 'v5', href: '/sports?v=5',
+    title: 'Get a ticket I want to keep',
+    as: 'sports bettor', want: 'a receipt that looks like a ticket', soThat: 'my bet feels real',
+    criteria: ['The receipt is a perforated ticket: the bet and its legs, stake and to win, and a ticket number.'],
+  },
+  {
+    id: 'US-0119', section: 'sports', page: 'Combos · V5', status: 'idea', version: 'v5', href: '/sports?v=5',
+    title: 'Be offered my next bet',
+    as: 'sports bettor who just placed a bet', want: 'related bets I might like', soThat: 'I don’t have to go looking',
+    criteria: ['Closing the slip on a receipt shows a small deck of follow-ups (bigger combos and one casino card); each stays up 20s; once per bet.'],
+  },
+  {
+    id: 'US-0120', section: 'sports', page: 'Combos · V5', status: 'idea', version: 'v5', href: '/sports?v=5',
+    title: 'See what others are betting',
+    as: 'sports bettor', want: 'a live feed of bets on the page I’m on', soThat: 'I get ideas and feel the buzz',
+    criteria: ['A Sports Activity feed for the page (home, sport or league): open bets I can add to my slip, graded wins to look at; it ticks about once a second, pauses on hover, with play and pause.'],
+  },
+  {
+    id: 'US-0121', section: 'sports', page: 'Combos · V5', status: 'idea', version: 'v5', href: '/sports?v=5',
+    title: 'A tracker for every sport',
+    as: 'live bettor', want: 'a tracker whatever the sport', soThat: 'I can follow any live game',
+    criteria: ['A sport-specific surface (court, rink, net, table, diamond, cage, ring, pitch or pool) with the side in possession lit; phones get a Stats tab on it.'],
+  },
+  {
+    id: 'US-0122', section: 'sports', page: 'Combos · V5', status: 'idea', version: 'v5', href: '/sports?v=5',
+    title: 'See what’s moving',
+    as: 'sports bettor', want: 'the biggest movers and forecasts beside the games', soThat: 'I spot value fast',
+    criteria: ['A sticky right rail: promos, top movers (biggest 24h moves) and season forecasts (team futures, with a week of movement).', 'Popular is grouped by league (“NFL · 3 of 8”); live cards show the score, the rest show chances.'],
+  },
+  {
+    id: 'US-0037', section: 'sports', page: 'Combos · V5', status: 'idea', version: 'v5', href: '/sports?v=5',
     title: 'Play casino while I watch sports',
     as: 'sports bettor', want: 'to open a casino game without leaving the match', soThat: 'I can play between moments',
     criteria: ['Casino games in the sports rail open in a mini player I can drag, put in theatre view or send full screen.'],
@@ -619,6 +1047,12 @@ export const STORIES: UserStory[] = [
     title: 'See every transaction',
     as: 'player', want: 'every wager debit and credit listed', soThat: 'I can reconcile my balance',
     criteria: ['ID, Date, Type, Product (Casino, SportsBook), Description and Amount; a row opens to its dates, with Print.'],
+  },
+  {
+    id: 'US-0123', section: 'account', page: 'Bet History', status: 'live', version: 'v1', href: '/account/bet-history?v=1',
+    title: 'Filter my bet history',
+    as: 'player', want: 'to narrow my history to what I’m looking for', soThat: 'I find a bet quickly',
+    criteria: ['Sort & Filters: a status, a date range (presets or Custom from and to) and the wager type.', 'Desktop opens it from the right, phones from the bottom.', 'Rows per page.'],
   },
   {
     id: 'US-0059', section: 'account', page: 'Payments', status: 'live', version: 'v1', href: '/account/payments?v=1',
