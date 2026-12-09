@@ -61,7 +61,6 @@ import {
 } from '@/lib/lumen/v5-combos'
 import { cn } from '@/lib/utils'
 import { BetStackPopup, showBetStack } from './bet-stack-popup'
-import { CasinoMiniPlayer } from './casino-mini-player'
 import { ChartBetStream } from './chart-bet-stream'
 import { ComboBuilderOverlay } from './combo-builder'
 import { SportsActivity } from './v5-activity'
@@ -245,7 +244,6 @@ export function ComboEventPage({ sport, eventId }: { sport: V5SportId; eventId: 
       {slip}
       <ComboBuilderOverlay />
       <BetStackPopup />
-      <CasinoMiniPlayer />
     </div>
   )
 }

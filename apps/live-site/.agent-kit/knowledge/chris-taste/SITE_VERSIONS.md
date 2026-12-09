@@ -11,3 +11,9 @@
 - **V3 (Nov 2026) = Markets:** traditional sports **plus** prediction-market content (Markets shelf, event "Who wins?" card, My Bets titled Portfolio with an account-value hero). Never a replacement for traditional sports. See `SPORTS_V3_MARKETS.md`. Route pages read the cookie server-side (`serverSiteVersion()`) and pass it to `V3Switch` so there's no V1 flash.
 - Add a version = add a row to `SITE_VERSIONS` in `lib/lumen/site-versions.ts`; branch UI with `useSiteVersion()`. `?v=2` links open that version.
 - **V5 (Nov 2026) = Combos:** prediction-exchange style sportsbook with the combo builder front and centre, a combo slip that lights up at 2+ legs, Yes/No event view with line steppers and a live bets feed. Owns the sports routes only when picked — V1–V3 untouched. See `SPORTS_V5_COMBOS.md`. (No V4 yet.)
+
+## Learned rules
+
+_Added by the design agent from feedback; the Owner keeps or undoes each one on the Studio Taste page._
+- **Do:** On V5 casino, hovering a game tile shows a pull-out icon (bottom-right of the tile) that opens the game in a micro launcher, a small floating player, so a player can run several games at once. _(learned 2026-12-09 from demo-site-v5-casino-multi-launch)_ <!-- rule:41c7a081 -->
+- **Don’t:** Don't show the centre play button on a V5 tile that has the pull-out. Hover shows only the pull-out (bottom right); a click on the tile still plays. — Play in the middle and pull-out in the corner competed; the tile itself is the play target _(learned 2026-12-09 from demo-site-v5-casino-multi-launch)_ <!-- rule:8674fbcb -->

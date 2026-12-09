@@ -49,7 +49,6 @@ import {
 } from '@/lib/lumen/v5-markets'
 import { cn } from '@/lib/utils'
 import { BetStackPopup, showBetStack } from './bet-stack-popup'
-import { CasinoMiniPlayer } from './casino-mini-player'
 import { BuildOwnCard, ComboBuilderOverlay } from './combo-builder'
 import { Crest, DrawMark, LeagueLink, PctPill, ProbBar, V5Heading, V5Tabs, V5_CARD, V5_LIGHT_UP, V5_NUM, V5_TITLE, fmtVol, useV5Pick, PendingVeil, V5_PRESS, usePending } from './combo-ui'
 import { KMarketCard, SortMenu } from './v5-market-cards'
@@ -545,7 +544,6 @@ export function ComboSportsPage({ sport = 'all', leagueSlug }: { sport?: V5Sport
       />
       <ComboBuilderOverlay />
       <BetStackPopup />
-      <CasinoMiniPlayer />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { SoccerBetslip, TicketReceipt, V5StakeBox } from '@/components/lumen/soccer-betslip'
 import { featuredCombos, v5Games, v5Leagues } from '@/lib/lumen/v5-combos'
 import { gamePropCards, ladderCards } from '@/lib/lumen/v5-markets'
@@ -17,6 +17,11 @@ import { ComboPackCard, PopularCarousel, V5Shelf, megaCombos } from '@/component
 import { GenTracker, hasGenTracker } from '@/components/lumen/v5/v5-tracker'
 import { PopularLeagues, TrendingHero } from '@/components/lumen/v5/v5-widgets'
 import { IntercomDesignLinks } from '@/components/site/intercom-fab'
+import { SearchNoResults } from '@/components/lumen/casino-search-overlay'
+import { CasinoGameTile } from '@/components/lumen/casino-game-tile'
+import { CasinoMiniPlayer, closeMiniPlayer, openMiniPlayer } from '@/components/lumen/v5/casino-mini-player'
+import { Button } from '@/components/ui/button'
+import { ORIGINALS_GAMES } from '@/lib/lumen/casino-lobby-catalog'
 import { ComponentBlock } from './component-block'
 import { SCENARIOS } from './change-scenarios'
 import { sampleBet, sampleLegs } from './change-samples'
@@ -134,9 +139,68 @@ function IntercomHomePreview() {
 
 const MeterDemo = ({ legs }: { legs: number }) => <ComboBoostMeter picks={sampleLegs(legs)} />
 
+/** DS-0030 — hover the tile to see the pull-out (needs a mouse). */
+function TilePopOutDemo({ dense }: { dense?: boolean }) {
+  const game = ORIGINALS_GAMES[dense ? 3 : 0]
+  return game ? <CasinoGameTile game={game} dense={dense} onPopOut={(g) => openMiniPlayer(g)} /> : null
+}
+
+/** DS-0030 — open one or several mini players over the page. */
+function MiniPlayerDemo() {
+  useEffect(() => () => closeMiniPlayer(), [])
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button type="button" variant="outline" className="bg-transparent" onClick={() => openMiniPlayer(ORIGINALS_GAMES[0])}>
+        Open one
+      </Button>
+      <Button type="button" variant="outline" className="bg-transparent" onClick={() => ORIGINALS_GAMES.slice(0, 3).forEach((g) => openMiniPlayer(g))}>
+        Open three
+      </Button>
+      <Button type="button" variant="outline" className="bg-transparent" onClick={() => closeMiniPlayer()}>
+        Close all
+      </Button>
+      <CasinoMiniPlayer />
+    </div>
+  )
+}
+
 // ─── Registry ──────────────────────────────────────────────────
 
 export const CHANGE_COMPONENTS: Record<string, ComponentPreview[]> = {
+  'DS-0030': [
+    {
+      name: 'CasinoGameTile',
+      kind: 'Changed',
+      file: 'components/lumen/casino-game-tile.tsx',
+      note: 'V5: hovering a tile shows only the pull-out (bottom right), no play button or dim; it opens the game in a mini player that flies out of the tile. A click on the tile still plays. Mouse only. Optional onPopOut, so V1–V3 are unchanged.',
+      variants: [
+        { label: 'Hover me', render: () => <TilePopOutDemo />, width: 200 },
+        { label: 'Top 10 (dense)', render: () => <TilePopOutDemo dense />, width: 200 },
+      ],
+    },
+    {
+      name: 'CasinoMiniPlayer',
+      kind: 'Changed',
+      file: 'components/lumen/v5/casino-mini-player.tsx',
+      note: 'Several games at once: up to 4 on desktop (1 on phones), each dragged, brought to the front, put in theatre view, sent full screen or closed on its own. A game already open comes to the front.',
+      render: () => <MiniPlayerDemo />,
+      scenarios: SCENARIOS.mini,
+    },
+  ],
+  'DS-0029': [
+    {
+      name: 'SearchNoResults',
+      kind: 'New',
+      file: 'components/lumen/casino-search-overlay.tsx',
+      note: 'What search shows when nothing matches: “Did you mean …?” for a typo, otherwise a hint; popular searches as stroked pills. Popular games sit below it in the overlay.',
+      scenarios: SCENARIOS.search,
+      variants: [
+        { label: 'No match', render: () => <SearchNoResults onSearch={() => {}} />, width: 560 },
+        { label: 'Looks like a typo', render: () => <SearchNoResults suggestion="Blackjack" onSearch={() => {}} />, width: 560 },
+        { label: 'Phone', render: () => <SearchNoResults onSearch={() => {}} />, width: 360 },
+      ],
+    },
+  ],
   'DS-0001': [
     {
       name: 'KMarketCard',

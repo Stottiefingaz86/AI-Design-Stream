@@ -14,6 +14,12 @@ import {
 import { toast } from 'sonner'
 import { RejectNote, SoccerBetslip, TicketReceipt, V5StakeBox, type SoccerSlipPick } from '@/components/lumen/soccer-betslip'
 import { PendingVeil } from '@/components/lumen/v5/combo-ui'
+import { SearchNoResults } from '@/components/lumen/casino-search-overlay'
+import { CasinoGameTile } from '@/components/lumen/casino-game-tile'
+import { CasinoMiniPlayer, MAX_MINI, closeMiniPlayer, openMiniPlayer } from '@/components/lumen/v5/casino-mini-player'
+import { ORIGINALS_GAMES } from '@/lib/lumen/casino-lobby-catalog'
+import { Input } from '@/components/ui/input'
+import { POPULAR_SEARCHES, searchGames, suggestFor } from '@/lib/lumen/casino-search'
 import { ComboBoostMeter, comboBoostFor, qualifyingLegs } from '@/components/lumen/v5/v5-combo-boost'
 import { LeagueMenu } from '@/components/lumen/v5/v5-league-menu'
 import { KMarketCard } from '@/components/lumen/v5/v5-market-cards'
@@ -1294,6 +1300,213 @@ function ReceiptBench() {
 }
 
 /** Scenario sets, with their counts for the tab label (keep counts in step with the lists above). */
+// ─── DS-0029 · Search: no results ──────────────────────────────
+
+function SearchBench() {
+  const log = useBenchLog()
+  const [query, setQuery] = useState('dhdhh')
+  const suggestion = suggestFor(query)
+  const reset = () => setQuery('dhdhh')
+  const onSearch = (term: string) => {
+    setQuery(term)
+    searchGames(term)
+      .then((p) => log.push(`Search → “${term}” · ${p.total} ${p.total === 1 ? 'game' : 'games'}`, p.total ? 'success' : 'error'))
+      .catch(() => log.push(`Search → “${term}” failed`, 'error'))
+  }
+  const input = (t: Runner) => t.root().querySelector<HTMLInputElement>('input[aria-label="Search games"]')
+  const scenarios: Scenario[] = [
+    {
+      id: 'typo',
+      title: 'A typo gets “Did you mean”',
+      expect: 'Typing “blakjack” offers Blackjack; tapping it searches for Blackjack.',
+      run: async (t) => {
+        t.type(input(t), 'blakjack')
+        await t.wait(300)
+        t.expect(/Did you mean Blackjack\?/.test(t.text()), 'No “Did you mean Blackjack?”')
+        t.tap(/^Blackjack$/)
+        await t.wait(300)
+        t.expect(input(t)?.value === 'Blackjack', 'Tapping the suggestion didn’t search for it')
+      },
+    },
+    {
+      id: 'nonsense',
+      title: 'No guess when it isn’t close',
+      expect: '“dhdhh” gets “Check the spelling or try fewer letters.” and no suggestion.',
+      run: async (t) => {
+        t.type(input(t), 'dhdhh')
+        await t.wait(300)
+        t.expect(!/Did you mean/.test(t.text()), 'Suggested a game for nonsense')
+        t.expect(/Check the spelling/.test(t.text()), 'No hint to check the spelling')
+      },
+    },
+    {
+      id: 'popular',
+      title: 'Every popular search finds games',
+      expect: 'Each pill searches for its term, and each term returns at least one game.',
+      spec: true,
+      run: async (t) => {
+        for (const term of POPULAR_SEARCHES) {
+          const page = await searchGames(term)
+          t.log(`${term}: ${page.total}`, page.total ? 'success' : 'error')
+          t.expect(page.total > 0, `“${term}” returns no games`)
+        }
+        t.tap(/^Roulette$/)
+        await t.wait(300)
+        t.expect(input(t)?.value === 'Roulette', 'The Roulette pill didn’t search for Roulette')
+      },
+    },
+    {
+      id: 'phone',
+      title: 'Phone width',
+      expect: 'The pills wrap onto more lines; nothing runs off the side.',
+      run: async (t) => {
+        t.width('phone')
+        await t.wait(500)
+        const el = t.root().querySelector<HTMLElement>('[data-name="search-no-results"]')
+        t.expect(!!el && el.scrollWidth <= el.clientWidth + 1, 'Something runs off the side at phone width')
+      },
+    },
+  ]
+  return (
+    <Bench
+      log={log}
+      reset={reset}
+      scenarios={scenarios}
+      controls={
+        <Ctl label="Query">
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search games"
+            className="h-8 w-44 border-border bg-background shadow-none"
+          />
+        </Ctl>
+      }
+    >
+      <SearchNoResults suggestion={suggestion} onSearch={onSearch} />
+    </Bench>
+  )
+}
+
+// ─── DS-0030 · V5 casino: several games at once ────────────────
+
+function MiniBench() {
+  const log = useBenchLog()
+  const games = useMemo(() => ORIGINALS_GAMES.slice(0, 5), [])
+  useEffect(() => () => closeMiniPlayer(), [])
+  const reset = () => closeMiniPlayer()
+  const windows = () => [...document.querySelectorAll<HTMLElement>('[data-name="mini-window"]')]
+  const windowFor = (id: string) => document.querySelector<HTMLElement>(`[data-name="mini-window"][data-game-id="${id}"]`)
+  const pullOut = (t: Runner, i: number) => {
+    const b = t.root().querySelectorAll<HTMLButtonElement>('[data-name="tile-pop-out"]')[i]
+    t.expect(!!b, 'No pull-out button on the tile (it needs a mouse)')
+    b?.click()
+  }
+  const fresh = async (t: Runner) => {
+    closeMiniPlayer()
+    await t.wait(350)
+  }
+  const scenarios: Scenario[] = [
+    {
+      id: 'three',
+      title: 'Pull out three games',
+      expect: 'Three mini players open side by side from the bottom right.',
+      run: async (t) => {
+        await fresh(t)
+        for (const i of [0, 1, 2]) {
+          pullOut(t, i)
+          await t.wait(250)
+        }
+        await t.wait(300)
+        const w = windows()
+        t.expect(w.length === 3, `${w.length} mini players open, expected 3`)
+        const spots = new Set(w.map((el) => `${el.style.right}|${el.style.bottom}`))
+        t.expect(spots.size === 3, 'Mini players open on top of each other')
+      },
+    },
+    {
+      id: 'twice',
+      title: 'The same game twice',
+      expect: 'The open player comes to the front with a pulse; no second copy.',
+      run: async (t) => {
+        await fresh(t)
+        pullOut(t, 0)
+        await t.wait(250)
+        pullOut(t, 1)
+        await t.wait(250)
+        pullOut(t, 0)
+        await t.wait(450)
+        const same = windows().filter((el) => el.dataset.gameId === games[0].id)
+        t.expect(same.length === 1, `${same.length} copies of ${games[0].title}`)
+        const a = Number(windowFor(games[0].id)?.style.zIndex)
+        const b = Number(windowFor(games[1].id)?.style.zIndex)
+        t.expect(a > b, `${games[0].title} didn’t come to the front`)
+      },
+    },
+    {
+      id: 'limit',
+      title: 'A fifth game',
+      expect: 'Four at most. The fifth shows “4 games are open. Close one to open another.”',
+      run: async (t) => {
+        await fresh(t)
+        for (const i of [0, 1, 2, 3, 4]) {
+          pullOut(t, i)
+          await t.wait(220)
+        }
+        await t.wait(300)
+        t.expect(windows().length === MAX_MINI, `${windows().length} open, expected ${MAX_MINI}`)
+        t.expect(!windowFor(games[4].id), 'The fifth game opened anyway')
+      },
+    },
+    {
+      id: 'close',
+      title: 'Close one',
+      expect: 'The others stay where they are; the next game takes the free spot.',
+      run: async (t) => {
+        await fresh(t)
+        for (const i of [0, 1, 2]) {
+          pullOut(t, i)
+          await t.wait(250)
+        }
+        await t.wait(300)
+        const gap = windowFor(games[1].id)
+        const gapSpot = gap ? `${gap.style.right}|${gap.style.bottom}` : ''
+        const keep = windowFor(games[2].id)?.style.right
+        gap?.querySelector<HTMLButtonElement>('button[aria-label="Close game"]')?.click()
+        await t.wait(450)
+        t.expect(windows().length === 2, `${windows().length} open after closing one, expected 2`)
+        t.expect(windowFor(games[2].id)?.style.right === keep, 'Another player moved when one closed')
+        pullOut(t, 3)
+        await t.wait(450)
+        const next = windowFor(games[3].id)
+        t.expect(!!next && `${next.style.right}|${next.style.bottom}` === gapSpot, 'The next game didn’t take the free spot')
+      },
+    },
+  ]
+  return (
+    <Bench
+      log={log}
+      reset={reset}
+      scenarios={scenarios}
+      controls={<span className="text-xs text-muted-foreground">Hover a tile and use its pull-out (bottom right), or run a scenario.</span>}
+    >
+      <div className="flex flex-wrap gap-3">
+        {games.map((g) => (
+          <CasinoGameTile
+            key={g.id}
+            game={g}
+            onPopOut={(game) => {
+              const r = openMiniPlayer(game)
+              log.push(`${game.title} → ${r === 'opened' ? 'opened' : r === 'focused' ? 'brought to the front' : r === 'full' ? 'refused: 4 are open' : 'replaced the open one'}`, r === 'full' ? 'warn' : 'success')
+            }}
+          />
+        ))}
+      </div>
+      <CasinoMiniPlayer />
+    </Bench>
+  )
+}
+
 export const SCENARIOS = {
   meter: { count: 5, render: () => <MeterBench /> },
   stake: { count: 5, render: () => <StakeBench /> },
@@ -1302,4 +1515,6 @@ export const SCENARIOS = {
   league: { count: 4, render: () => <LeagueBench /> },
   pills: { count: 2, render: () => <PillBench /> },
   receipt: { count: 3, render: () => <ReceiptBench /> },
+  search: { count: 4, render: () => <SearchBench /> },
+  mini: { count: 4, render: () => <MiniBench /> },
 } as const

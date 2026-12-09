@@ -41,6 +41,7 @@ import { SoccerSportSkeleton } from "@/components/lumen/soccer-sport-skeleton";
 import { SportsHomeSkeleton } from "@/components/lumen/sports-home-skeleton";
 import { CasinoSearchOverlay } from "@/components/lumen/casino-search-overlay";
 import { GameLauncher } from "@/components/lumen/game-launcher";
+import { CasinoMiniPlayer } from "@/components/lumen/v5/casino-mini-player";
 import { CasinoSubNav } from "./casino-subnav";
 import { AccountSubNav } from "./account-subnav";
 import { SportsSubNav } from "./sports-subnav";
@@ -50,7 +51,7 @@ import { ProfileGateModal } from "./profile-gate-modal";
 import { FullPageLoader } from "./full-page-loader";
 import { IntercomFab } from "./intercom-fab";
 import { ProductTourHost } from "./product-tour";
-import { applySiteVersionFromUrl } from "@/lib/lumen/site-versions";
+import { applySiteVersionFromUrl, useSiteVersion } from "@/lib/lumen/site-versions";
 import { isAccountPath, productFromPath } from "./shell-nav";
 import { cn } from "@/lib/utils";
 
@@ -153,6 +154,7 @@ function ShellChrome({
   forceSkeleton?: boolean;
 }) {
   const pathname = usePathname();
+  const siteVersion = useSiteVersion();
   const {
     expanded,
     drawerOpen,
@@ -287,6 +289,8 @@ function ShellChrome({
           onClose={() => setCasinoSearchOpen(false)}
         />
       ) : null}
+      {/* V5: mini players (several games at once) float over every page — DS-0030. */}
+      {siteVersion === "v5" && !forceSkeleton ? <CasinoMiniPlayer /> : null}
       {/* Always mount — free spins can open from homepage before /casino lands. */}
       <GameLauncher
         open={!!launchedGame}

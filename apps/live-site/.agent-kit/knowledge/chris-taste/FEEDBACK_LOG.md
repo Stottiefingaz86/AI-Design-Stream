@@ -1287,3 +1287,21 @@ Context: Chris made the learning loop the top priority. `design-studio/knowledge
 - **Surface:** pipeline · journeys-and-changelog
 - **Signal:** “it must learn everytime, to the point the agent is designing like me and underdstanding domain knowlege”
 - **Do:** The agent learns from every piece of feedback into one brain that every agent and repo shares, until it designs like Chris. <!-- rule:0c6b926f -->
+
+### 2026-12-09 — Don't leave a search with no results as a blank box with one line. The
+- **Sentiment:** negative
+- **Surface:** search · demo-site-casino-search
+- **Signal:** “we need a better screen when no results show this looks a bit blank”
+- **Don’t:** Don't leave a search with no results as a blank box with one line. The no-results state says what was searched, gives a way forward (check the spelling, fewer letters, clear filters) and offers something to play instead. <!-- rule:c03173ad -->
+
+### 2026-12-09 — On V5 casino, hovering a game tile shows a pull-out icon (bottom-right
+- **Sentiment:** positive
+- **Surface:** site versions · demo-site-v5-casino-multi-launch
+- **Signal:** “for v5 on casino when hovering on a tile i would like this pull out icon, that launches game in a micro launcher. this will allow user to launch multiple games at the same time.”
+- **Do:** On V5 casino, hovering a game tile shows a pull-out icon (bottom-right of the tile) that opens the game in a micro launcher, a small floating player, so a player can run several games at once. <!-- rule:41c7a081 -->
+
+### 2026-12-09 — Don't show the centre play button on a V5 tile that has the pull-out. 
+- **Sentiment:** negative
+- **Surface:** site versions · demo-site-v5-casino-multi-launch
+- **Signal:** “should be no play button”
+- **Don’t:** Don't show the centre play button on a V5 tile that has the pull-out. Hover shows only the pull-out (bottom right); a click on the tile still plays. <!-- rule:8674fbcb -->

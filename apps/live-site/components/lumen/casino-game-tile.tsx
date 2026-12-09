@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { motion } from 'framer-motion'
+import { IconPictureInPictureFilled } from '@tabler/icons-react'
 import { Favorite } from '@/components/lumen/favorite'
 import {
   BaccaratHistory,
@@ -12,6 +13,8 @@ import {
 } from '@/components/lumen/live-casino-history'
 import { ShellIcon } from '@/components/site/shell-icons'
 import { useShellOptional } from '@/components/site/shell-context'
+import { openMiniPlayer } from '@/components/lumen/v5/casino-mini-player'
+import { useSiteVersion } from '@/lib/lumen/site-versions'
 import { usePressHandlers } from '@/components/site/use-tap-action'
 import { cn } from '@/lib/utils'
 import {
@@ -93,6 +96,7 @@ export function CasinoGameTile({
   dense = false,
   hideTitle = false,
   onLaunch,
+  onPopOut,
 }: {
   game: CasinoLobbyGame
   className?: string
@@ -102,6 +106,12 @@ export function CasinoGameTile({
   hideTitle?: boolean
   /** Opens the game launcher after the tile loading beat. Pass tile el for rakeback origin. */
   onLaunch?: (game: CasinoLobbyGame, originEl?: HTMLElement | null) => void
+  /**
+   * V5 (DS-0030): a pull-out button, bottom right on hover, that opens the game in a mini player so
+   * several can run at once. On by default in V5 when logged in; pass a handler to use it elsewhere.
+   * Mouse only — phones keep tap to play.
+   */
+  onPopOut?: (game: CasinoLobbyGame, el: HTMLElement) => void
 }) {
   const [loading, setLoading] = useState(false)
   const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -109,6 +119,18 @@ export function CasinoGameTile({
   const finePointer = useFinePointer()
   const shell = useShellOptional()
   const loggedIn = shell?.loggedIn ?? true
+  const siteVersion = useSiteVersion()
+  const popOut =
+    onPopOut ??
+    (siteVersion === 'v5' && loggedIn && shell
+      ? (g: CasinoLobbyGame, el: HTMLElement) => {
+          shell.setCasinoSearchOpen(false)
+          openMiniPlayer(g, el)
+        }
+      : undefined)
+  /** V5 with a mouse: hover shows only the pull-out — no centre play, no dim (a click on the tile still plays). */
+  const pullOutMode = Boolean(popOut) && finePointer
+  const showPopOut = pullOutMode && !loading
 
   useEffect(() => {
     return () => {
@@ -202,7 +224,9 @@ export function CasinoGameTile({
           'absolute inset-0 z-20 rounded-[10px] bg-black/55 transition-opacity duration-200 ease-out',
           loading
             ? 'opacity-100'
-            : 'pointer-events-none opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-focus-visible:opacity-100',
+            : pullOutMode
+              ? 'pointer-events-none opacity-0'
+              : 'pointer-events-none opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-focus-visible:opacity-100',
         )}
         aria-hidden
       />
@@ -215,7 +239,7 @@ export function CasinoGameTile({
         className="pointer-events-none absolute left-1/2 top-1/2 z-20 size-[50px] -translate-x-1/2 -translate-y-1/2"
         aria-hidden
       >
-        <img
+        {pullOutMode ? null : <img
           src="/casino/play-circle.svg"
           alt=""
           width={50}
@@ -226,7 +250,7 @@ export function CasinoGameTile({
               ? 'pointer-events-none scale-100 opacity-0'
               : 'scale-50 opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:scale-100 motion-reduce:transition-none',
           )}
-        />
+        />}
         <div
           className={cn(
             'absolute inset-0 flex size-[50px] items-center justify-center transition-opacity duration-150',
@@ -279,6 +303,32 @@ export function CasinoGameTile({
           )}
         />
       </div>
+
+      {showPopOut ? (
+        <button
+          type="button"
+          data-name="tile-pop-out"
+          aria-label={`Open ${game.title} in a mini player`}
+          title="Mini player"
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation()
+            /* The tile, not the button: the player flies out of it. */
+            popOut?.(game, tileRef.current ?? e.currentTarget)
+          }}
+          className={cn(
+            'absolute z-30 inline-flex items-center justify-center border border-white/15 bg-black/70 text-white backdrop-blur-sm',
+            'opacity-0 transition-[opacity,background-color] duration-200 hover:bg-black/90',
+            'group-hover:opacity-100 group-focus-visible:opacity-100 focus-visible:opacity-100',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70',
+            dense ? 'bottom-1.5 right-1.5 size-7 rounded-md' : 'bottom-2 right-2 size-8 rounded-lg',
+          )}
+        >
+          <IconPictureInPictureFilled className={dense ? 'size-3.5' : 'size-4'} aria-hidden />
+        </button>
+      ) : null}
 
       {game.live ? (
         <div className="absolute inset-x-0 bottom-0 z-10 p-2">

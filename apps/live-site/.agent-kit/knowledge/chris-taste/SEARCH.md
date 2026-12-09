@@ -16,3 +16,4 @@
 
 _Added by the design agent from feedback; the Owner keeps or undoes each one on the Studio Taste page._
 - **Do:** Search answers from one letter but in pages of 24 with Load more; it waits for a pause in typing, cancels requests it no longer needs and caches recent queries, so it never loads the whole catalogue or fires on every keystroke. — Loading every match per keystroke would strain the API on a catalogue of thousands of games. _(learned 2026-12-01 from demo-site-search)_ <!-- rule:547665ba -->
+- **Don’t:** Don't leave a search with no results as a blank box with one line. The no-results state says what was searched, gives a way forward (check the spelling, fewer letters, clear filters) and offers something to play instead. — The empty results card read as dead space _(learned 2026-12-09 from demo-site-casino-search)_ <!-- rule:c03173ad -->

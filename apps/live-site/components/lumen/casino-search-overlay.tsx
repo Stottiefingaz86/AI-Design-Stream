@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { IconFilter, IconSearch, IconX } from '@tabler/icons-react'
+import { IconFilter, IconSearch, IconSearchOff, IconX } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Typography } from '@/components/ui/typography'
 import { CasinoGameTile } from '@/components/lumen/casino-game-tile'
@@ -17,6 +18,7 @@ import {
   type CasinoLobbyGame,
 } from '@/lib/lumen/casino-lobby-catalog'
 import {
+  POPULAR_SEARCHES,
   SEARCH_DEBOUNCE_MS,
   SEARCH_MAX_QUERY,
   SEARCH_PAGE_SIZE,
@@ -34,8 +36,84 @@ const RECOMMENDED: CasinoLobbyGame[] = [
   ...NEW_GAMES.slice(0, 2),
 ]
 
+/**
+ * Under "No games found": 12 different games, which fill whole rows of the 2/3/4/6-column grid;
+ * the 8-column grid (xl) shows the first 8, one full row.
+ */
+const POPULAR_GAMES: CasinoLobbyGame[] = (() => {
+  const seen = new Set<string>()
+  return [...ORIGINALS_GAMES, ...LIVE_GAMES].filter((g) => {
+    const key = g.title.toLowerCase()
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  }).slice(0, 12)
+})()
+
 /** Results on screen for one query; more pages are appended by "Load more". */
-type Results = { q: string; games: CasinoLobbyGame[]; total: number }
+type Results = { q: string; games: CasinoLobbyGame[]; total: number; suggestion?: string }
+
+const GRID = 'grid gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8'
+
+/**
+ * No results (DS-0029): never a blank box. A short way forward ("Did you mean …?" when it looks like a
+ * typo, otherwise check the spelling), popular searches as stroked pills, and games to play below it.
+ * The query itself is already in the heading above, so it isn't repeated here.
+ */
+export function SearchNoResults({
+  suggestion,
+  onSearch,
+  className,
+}: {
+  suggestion?: string
+  onSearch: (term: string) => void
+  className?: string
+}) {
+  return (
+    <Empty data-name="search-no-results" className={cn('flex-none gap-5 p-0 py-6 md:p-0 md:py-10', className)}>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <IconSearchOff className="size-6 text-muted-foreground" stroke={2} aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle className="font-semibold">No games found</EmptyTitle>
+        <EmptyDescription>
+          {suggestion ? (
+            <>
+              Did you mean{' '}
+              <button
+                type="button"
+                onClick={() => onSearch(suggestion)}
+                className="rounded-sm font-semibold text-foreground underline decoration-muted-foreground underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                {suggestion}
+              </button>
+              ?
+            </>
+          ) : (
+            'Check the spelling or try fewer letters.'
+          )}
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent className="max-w-xl gap-3">
+        <p className="text-xs text-muted-foreground">Popular searches</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {POPULAR_SEARCHES.map((term) => (
+            <Button
+              key={term}
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-full bg-transparent px-3.5"
+              onClick={() => onSearch(term)}
+            >
+              {term}
+            </Button>
+          ))}
+        </div>
+      </EmptyContent>
+    </Empty>
+  )
+}
 
 const POP_IN = {
   initial: { opacity: 0, scale: 0.96, y: 10 },
@@ -84,7 +162,7 @@ export function CasinoSearchOverlay({
     }
     const cached = peekSearch(q)
     if (cached) {
-      setResults({ q, games: cached.games, total: cached.total })
+      setResults({ q, games: cached.games, total: cached.total, suggestion: cached.suggestion })
       setLoading(false)
       return
     }
@@ -93,7 +171,7 @@ export function CasinoSearchOverlay({
     const timer = window.setTimeout(() => {
       searchGames(q, { offset: 0, limit: SEARCH_PAGE_SIZE, signal: ctrl.signal })
         .then((page) => {
-          setResults({ q, games: page.games, total: page.total })
+          setResults({ q, games: page.games, total: page.total, suggestion: page.suggestion })
           setLoading(false)
         })
         .catch((e) => {
@@ -130,6 +208,12 @@ export function CasinoSearchOverlay({
   const stale = showingResults && loading && results !== null
   const games = showingResults ? (results?.games ?? []) : RECOMMENDED
   const remaining = current ? current.total - current.games.length : 0
+  /** Nothing matched. Stays on screen (dimmed) while the next query loads, so there's no blank flash. */
+  const noResults = showingResults && results !== null && results.total === 0
+  const searchFor = useCallback((term: string) => {
+    setQuery(term)
+    inputRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     setMounted(true)
@@ -223,7 +307,7 @@ export function CasinoSearchOverlay({
 
             <div className="flex flex-1 flex-col gap-4 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
               <div className="flex items-baseline justify-between gap-4">
-                <Typography as="h2" id={titleId} shape="h4" weight="semibold">
+                <Typography as="h2" id={titleId} shape="h4" weight="semibold" className="min-w-0 truncate">
                   {showingResults ? `Results for “${query.trim()}”` : 'Recommended games'}
                 </Typography>
                 {showingResults ? (
@@ -241,26 +325,34 @@ export function CasinoSearchOverlay({
                   </Button>
                 </div>
               ) : showingResults && loading && !results ? (
-                <div aria-hidden className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+                <div aria-hidden className={GRID}>
                   {Array.from({ length: 12 }, (_, i) => (
                     <div key={i} className="flex justify-center">
                       <Skeleton className="h-[207px] w-[152px]" />
                     </div>
                   ))}
                 </div>
-              ) : showingResults && current && !loading && current.total === 0 ? (
-                <div className="rounded-[10px] border border-border px-4 py-12 text-center text-sm text-muted-foreground">
-                  No games match “{query.trim()}”.
+              ) : noResults ? (
+                <div aria-busy={stale} className={cn('flex flex-col gap-8 transition-opacity duration-150 md:gap-12', stale && 'opacity-50')}>
+                  <SearchNoResults suggestion={results?.suggestion} onSearch={searchFor} />
+                  <section aria-labelledby={`${titleId}-popular`} className="flex flex-col gap-4">
+                    <Typography as="h3" id={`${titleId}-popular`} shape="h4" weight="semibold">
+                      Popular games
+                    </Typography>
+                    <div className={GRID}>
+                      {POPULAR_GAMES.map((game, i) => (
+                        <div key={`pop-${game.id}`} className={cn('flex justify-center', i >= 8 && 'xl:hidden')}>
+                          <CasinoGameTile game={game} onLaunch={shell?.launchGame} />
+                        </div>
+                      ))}
+                    </div>
+                  </section>
                 </div>
               ) : (
                 <>
                   <div
                     aria-busy={stale}
-                    className={cn(
-                      'grid gap-3 transition-opacity duration-150',
-                      'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8',
-                      stale && 'opacity-50',
-                    )}
+                    className={cn(GRID, 'transition-opacity duration-150', stale && 'opacity-50')}
                   >
                     {games.map((game) => (
                       <div key={`${showingResults ? 'r' : 'rec'}-${game.id}`} className="flex justify-center">

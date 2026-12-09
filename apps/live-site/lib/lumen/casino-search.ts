@@ -10,8 +10,12 @@
  * - Queries are trimmed, lower-cased, spaces collapsed and capped at SEARCH_MAX_QUERY characters.
  * - Ranking: title starts with the query, then a word in the title starts with it, then it appears anywhere.
  *
- * The API should mirror this: GET /casino/search?q=&offset=&limit= → { games, total }, with the limit
- * capped on the server (50), a search index rather than a table scan, and a per-session rate limit.
+ * - No results: the first page carries `suggestion`, the closest game name when the query looks like a
+ *   typo ("blakjack" → "Blackjack"), so the overlay can ask "Did you mean …?". Nothing when it's not close.
+ *
+ * The API should mirror this: GET /casino/search?q=&offset=&limit= → { games, total, suggestion? }, with the
+ * limit capped on the server (50), a search index rather than a table scan, and a per-session rate limit.
+ * POPULAR_SEARCHES stands in for the trending searches the API or CMS should own.
  */
 import {
   LIVE_BACCARAT_GAMES,
@@ -32,7 +36,10 @@ const SERVER_MAX_LIMIT = 50
 const CACHE_TTL_MS = 5 * 60 * 1000
 const CACHE_MAX = 50
 
-export type SearchPage = { games: CasinoLobbyGame[]; total: number }
+export type SearchPage = { games: CasinoLobbyGame[]; total: number; suggestion?: string }
+
+/** Offered when nothing matches. Every term returns games (checked by the DS-0029 scenarios). */
+export const POPULAR_SEARCHES = ['Blackjack', 'Roulette', 'Baccarat', 'Crash', 'Plinko', 'Mines'] as const
 
 /** Trim, lower-case, collapse spaces, cap the length. */
 export function normalizeQuery(raw: string): string {
@@ -61,11 +68,52 @@ const INDEX: CasinoLobbyGame[] = (() => {
   return out
 })()
 
-function rank(title: string, q: string): number {
-  const t = title.toLowerCase()
+/** Apostrophes don't count when matching: "dragons tower" finds "Dragon's Tower". */
+const plain = (s: string) => s.toLowerCase().replace(/['’]/g, '')
+
+function rank(title: string, query: string): number {
+  const t = plain(title)
+  const q = plain(query)
   if (t.startsWith(q)) return 0
   if (t.split(/[\s'’-]+/).some((w) => w.startsWith(q))) return 1
   return t.includes(q) ? 2 : -1
+}
+
+/** Edit distance, capped: stops early once it can't be within `max`. */
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i]
+    let best = i
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+      best = Math.min(best, row[j])
+    }
+    if (best > max) return max + 1
+    prev = row
+  }
+  return prev[b.length]
+}
+
+/**
+ * The closest game name or title word to a query that found nothing, when it is close enough to be a
+ * typo: one edit per three letters, two at most. "blakjack" → "Blackjack", "rulette" → "Roulette";
+ * "dhdhh" → nothing (better no suggestion than a wrong one).
+ */
+export function suggestFor(rawQuery: string): string | undefined {
+  const q = normalizeQuery(rawQuery)
+  if (q.length < 3) return undefined
+  const max = Math.min(2, Math.floor(q.length / 3))
+  let best: { label: string; d: number } | undefined
+  for (const g of INDEX) {
+    const words = g.title.split(/[\s'’-]+/).filter((w) => w.length >= 3)
+    for (const label of [g.title, ...words]) {
+      const d = distance(plain(q), plain(label), max)
+      if (d <= max && (!best || d < best.d || (d === best.d && label.length < best.label.length))) best = { label, d }
+    }
+  }
+  return best && best.d > 0 ? best.label : undefined
 }
 
 const cache = new Map<string, { page: SearchPage; at: number }>()
@@ -119,7 +167,11 @@ export function searchGames(
         .filter((m) => m.r >= 0)
         .sort((a, b) => a.r - b.r || a.g.title.localeCompare(b.g.title))
         .map((m) => m.g)
-      const page = { games: matches.slice(offset, offset + size), total: matches.length }
+      const page: SearchPage = { games: matches.slice(offset, offset + size), total: matches.length }
+      if (!matches.length && offset === 0) {
+        const suggestion = suggestFor(q)
+        if (suggestion) page.suggestion = suggestion
+      }
       remember(key, page)
       resolve(page)
     }, 160 + Math.round(Math.random() * 160))
