@@ -81,3 +81,4 @@ Rejected: generic, hard-coded questions ("Where should this live first?", "Is th
 
 _Added by the design agent from feedback; the Owner keeps or undoes each one on the Studio Taste page._
 - **Do:** The agent learns from every piece of feedback into one brain that every agent and repo shares, until it designs like Chris. _(learned 2026-12-03 from journeys-and-changelog)_ <!-- rule:0c6b926f -->
+- **Do:** Demo-site commits are authored by Chris Hunt (Stottiefingaz86), the account on Vercel; never copy ch86-d (the company account) onto demo-site commits, or Vercel skips the deploy. After a push, check the Vercel URL actually updated. _(learned 2026-12-09 from demo-site-deploy)_ <!-- rule:f6e87aa7 -->

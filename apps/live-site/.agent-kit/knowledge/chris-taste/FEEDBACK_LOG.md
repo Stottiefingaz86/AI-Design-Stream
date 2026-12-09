@@ -1335,3 +1335,9 @@ Context: Chris made the learning loop the top priority. `design-studio/knowledge
 - **Surface:** changelog · demo-site-user-stories
 - **Signal:** “refer a friend alone can have 10-15, ie copy link, send via email, friend accepts and depsoits make me gain rewrds, i can claim, you really did the bare minium”
 - **Do:** Write user stories at action level: one story per thing a player does or gets (e.g. Refer a Friend: copy link, share by email/social, friend joins with my code, friend deposits, I earn, I see it, I claim) — a feature like RAF is 10-15 stories, including the real-product steps the demo doesn't do yet <!-- rule:41674813 -->
+
+### 2026-12-09 — Demo-site commits are authored by Chris Hunt (Stottiefingaz86), the ac
+- **Sentiment:** positive
+- **Surface:** pipeline · demo-site-deploy
+- **Signal:** “not its not ch its stottie git thats on vercel … just deploy it not sure why vercel is not picking up the git update”
+- **Do:** Demo-site commits are authored by Chris Hunt (Stottiefingaz86), the account on Vercel; never copy ch86-d (the company account) onto demo-site commits, or Vercel skips the deploy. After a push, check the Vercel URL actually updated. <!-- rule:f6e87aa7 -->
